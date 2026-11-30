@@ -37,6 +37,25 @@
         "de": "Herbst-Special im November. Nur diesen Monat. Eine Figur in Trenchcoat und kariertem Schal hält ein Ahornblatt."
       },
       "action": "store.special"
+    },
+    {
+      "id": "special-open-2026-12",
+      "from": "2026-12-01",
+      "until": "2026-12-31",
+      "audience": "all",
+      "image": {
+        "ko": "popups/special-open-2026-12-ko-v1.jpg",
+        "en": "popups/special-open-2026-12-en-v1.jpg",
+        "es": "popups/special-open-2026-12-es-v1.jpg",
+        "de": "popups/special-open-2026-12-de-v1.jpg"
+      },
+      "alt": {
+        "ko": "12월 크리스마스 스페셜. 이번 달에만 만날 수 있어요. 눈 오는 밤에 루돌프 옷에 루돌프 머리띠를 한 캐릭터, 산타 옷을 입고 핸드벨을 든 캐릭터, 산타 모자에 꼬마전구 어깨띠를 두른 캐릭터가 나란히 서 있어요.",
+        "en": "Christmas Special for December. Only here this month. On a snowy night, three characters stand side by side: one in a reindeer suit and reindeer headband, one in a Santa suit holding a handbell, and one in a Santa hat with a fairy light sash.",
+        "es": "Especial de Navidad de diciembre. Solo por este mes. En una noche de nieve, tres personajes juntos: uno con traje y diadema de reno, otro con traje de Papá Noel y una campana de mano, y otro con gorro navideño y una banda de luces.",
+        "de": "Weihnachts-Special im Dezember. Nur diesen Monat. In einer verschneiten Nacht stehen drei Figuren nebeneinander: eine im Rentierkostüm mit Rentier-Haarreif, eine im Weihnachtsmann-Kostüm mit Handglocke und eine mit Weihnachtsmütze und Lichterkette."
+      },
+      "action": "store.special"
     }
   ],
   "banners": [
@@ -53,6 +72,21 @@
         "en": "Autumn Special for November. Only available this month.",
         "es": "Especial de otoño de noviembre. Solo disponible este mes.",
         "de": "Herbst-Special im November. Nur diesen Monat erhältlich."
+      }
+    },
+    {
+      "month": "2026-12",
+      "image": {
+        "ko": "popups/special-banner-2026-12-ko-v1.png",
+        "en": "popups/special-banner-2026-12-en-v1.png",
+        "es": "popups/special-banner-2026-12-es-v1.png",
+        "de": "popups/special-banner-2026-12-de-v1.png"
+      },
+      "alt": {
+        "ko": "12월 크리스마스 스페셜. 이번 달에만 살 수 있어요.",
+        "en": "Christmas Special for December. Only available this month.",
+        "es": "Especial de Navidad de diciembre. Solo disponible este mes.",
+        "de": "Weihnachts-Special im Dezember. Nur diesen Monat erhältlich."
       }
     }
   ]
