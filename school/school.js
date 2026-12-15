@@ -1,0 +1,189 @@
+// 학교대항전 웹 공유 페이지 — school_battle_public(학교 단위 합계·인원·순위만)을 불러 그린다.
+// 사람 정보(닉네임·사용자 번호)는 서버가 보내지 않고, 보내더라도 viewModel이 허용 목록으로만 옮겨 담는다.
+// 서버 글은 textContent로만 쓴다(HTML로 해석하지 않는다). 검사: node scripts/test-school.mjs
+// 아래 두 값은 앱이 싣는 공개 값(EXPO_PUBLIC_SUPABASE_URL · EXPO_PUBLIC_SUPABASE_ANON_KEY)과 같다 — 비밀이 아니다.
+export const SUPABASE_URL = 'https://etffostlbheklwdlzdrj.supabase.co';
+export const ANON_KEY = 'sb_publishable_3NuVMUezE_jpLoRitgqL1w_sLV9LWS5';
+export const GO_LINK = '../go/?utm_source=school&utm_medium=share&utm_campaign=school_battle_2027';
+
+const DAY_MS = 86400000;
+const LEAGUE_NAME = { secondary: '중·고등학교', university: '대학교' };
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const str = (v) => (typeof v === 'string' ? v : '');
+const ms = (v) => { const t = Date.parse(v); return Number.isFinite(t) ? t : null; };
+
+// 앱 lib/schoolBattle.ts formatHours와 같은 규칙: 0.1시간 단위로 반올림, 딱 떨어지면 소수점 없이.
+export function formatHours(sec) {
+  if (!(sec > 0)) return '0';
+  const tenths = Math.max(1, Math.round(sec / 360));
+  return tenths % 10 === 0 ? String(tenths / 10) : (tenths / 10).toFixed(1);
+}
+
+// 한국 시간 "M/D HH:mm" — 기계의 시간대와 상관없이 Asia/Seoul로 고정
+export function formatKst(timeMs) {
+  if (!Number.isFinite(timeMs)) return '';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(timeMs));
+  const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
+  return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
+}
+
+// 주소 꼬리(?code=…)에서 학교 코드. 영문·숫자·- 20자 이하만 받는다(아니면 null → 리그 순위만 보인다).
+export function codeFromSearch(search) {
+  const q = new URLSearchParams(String(search || ''));
+  const raw = (q.get('code') ?? q.get('s') ?? '').trim();
+  return /^[A-Za-z0-9-]{1,20}$/.test(raw) ? raw : null;
+}
+
+export async function fetchPublic(code, fetchImpl = globalThis.fetch, timeoutMs = 10000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/school_battle_public`, {
+      method: 'POST',
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_school_code: code ? String(code) : null }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) throw new Error(`school_battle_public ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 학교 한 줄 — 허용 목록 필드만
+function rowOf(r, mineCode) {
+  return {
+    rank: num(r?.rank),
+    short_name: str(r?.short_name) || str(r?.name),
+    total_sec: num(r?.total_sec),
+    members: num(r?.members),
+    mine: !!mineCode && r?.code === mineCode,
+  };
+}
+const rowsOf = (list, mineCode) => (Array.isArray(list) ? list.slice(0, 10).map((r) => rowOf(r, mineCode)) : []);
+
+export function viewModel(data, code, nowMs) {
+  if (!data || data.enabled !== true) return { state: 'off', school: null, league: null, top: [], boards: null, computedAt: null, daysLeft: 0, daysToStart: 0, phase: 'off', isFinal: false };
+  const startsAt = ms(data.starts_at);
+  const endsAt = ms(data.ends_at);
+  const phase = startsAt != null && nowMs < startsAt ? 'before' : endsAt != null && nowMs >= endsAt ? 'ended' : 'live';
+  const s = data.school;
+  const school = s && typeof s === 'object' ? {
+    short_name: str(s.short_name) || str(s.name),
+    league: s.league === 'university' ? 'university' : 'secondary',
+    rank: num(s.rank),
+    total_sec: num(s.total_sec),
+    members: num(s.members),
+    above: s.above && typeof s.above === 'object'
+      ? { rank: num(s.above.rank), short_name: str(s.above.short_name), gap_sec: num(s.above.gap_sec) }
+      : null,
+  } : null;
+  const leagues = data.leagues && typeof data.leagues === 'object' ? data.leagues : {};
+  const mine = school ? str(s.code) : null;
+  return {
+    state: school ? 'school' : 'board',
+    school,
+    league: school ? school.league : null,
+    top: school ? rowsOf(leagues[school.league], mine) : [],
+    boards: { secondary: rowsOf(leagues.secondary, null), university: rowsOf(leagues.university, null) },
+    computedAt: ms(data.computed_at),
+    daysLeft: endsAt != null ? Math.max(0, Math.ceil((endsAt - nowMs) / DAY_MS)) : 0,
+    daysToStart: startsAt != null ? Math.max(0, Math.ceil((startsAt - nowMs) / DAY_MS)) : 0,
+    phase,
+    isFinal: data.is_final === true,
+  };
+}
+
+// ── 그리기: createElement + textContent만 ──
+function el(doc, tag, className, text) {
+  const e = doc.createElement(tag);
+  if (className) e.className = className;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function headline(doc, vm) {
+  const when = vm.phase === 'before' ? `시작까지 ${vm.daysToStart}일`
+    : vm.phase === 'ended' ? (vm.isFinal ? '최종 결과' : '겨루기가 끝났어요')
+    : `끝까지 ${vm.daysLeft}일`;
+  const h = el(doc, 'header', 'head');
+  h.append(el(doc, 'p', 'brand', 'MU:note'), el(doc, 'h1', null, `1월 학교대항전 · ${when}`));
+  return h;
+}
+
+function schoolCard(doc, vm) {
+  const s = vm.school;
+  const card = el(doc, 'section', 'card');
+  card.append(
+    el(doc, 'p', 'muted', LEAGUE_NAME[s.league]),
+    el(doc, 'h2', null, s.short_name),
+    el(doc, 'p', 'big', `${s.rank}위`),
+    el(doc, 'p', null, `합계 ${formatHours(s.total_sec)}시간 · ${s.members}명`),
+    el(doc, 'p', 'muted', s.above ? `${s.above.rank}위 ${s.above.short_name}까지 ${formatHours(s.above.gap_sec)}시간` : '지금 1위예요'),
+  );
+  if (vm.computedAt != null) card.append(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
+  return card;
+}
+
+function board(doc, title, rows) {
+  const sec = el(doc, 'section', 'board');
+  sec.append(el(doc, 'h2', null, title));
+  const ol = el(doc, 'ol', 'rows');
+  for (const r of rows) {
+    const li = el(doc, 'li', r.mine ? 'row mine' : 'row');
+    li.append(
+      el(doc, 'span', 'rank', `${r.rank}위`),
+      el(doc, 'span', 'name', r.short_name),
+      el(doc, 'span', 'sum', `${formatHours(r.total_sec)}시간 · ${r.members}명`),
+    );
+    ol.appendChild(li);
+  }
+  if (!rows.length) ol.appendChild(el(doc, 'li', 'row muted', '아직 순위가 없어요.'));
+  sec.appendChild(ol);
+  return sec;
+}
+
+function cta(doc) {
+  const box = el(doc, 'section', 'cta');
+  const a = el(doc, 'a', 'btn', '앱 받고 우리 학교에 시간 보태기');
+  a.setAttribute('href', GO_LINK);
+  box.append(a, el(doc, 'p', 'muted small', '닉네임은 앱 안에서, 같은 학교 참여자에게만 보여요.'));
+  return box;
+}
+
+export function render(doc, vm) {
+  const root = doc.getElementById('app');
+  if (!root) return;
+  if (vm.state === 'error') {
+    root.replaceChildren(el(doc, 'p', 'notice', '잠시 뒤 다시 열어 주세요.'));
+    return;
+  }
+  if (vm.state === 'off') {
+    root.replaceChildren(el(doc, 'p', 'notice', '지금은 학교대항전 기간이 아니에요.'));
+    return;
+  }
+  const parts = [headline(doc, vm)];
+  if (vm.state === 'school') {
+    parts.push(schoolCard(doc, vm), board(doc, `${LEAGUE_NAME[vm.league]} 순위`, vm.top));
+  } else {
+    parts.push(board(doc, '중·고등학교 순위', vm.boards.secondary), board(doc, '대학교 순위', vm.boards.university));
+    if (vm.computedAt != null) parts.push(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
+  }
+  parts.push(cta(doc));
+  root.replaceChildren(...parts);
+}
+
+// ── 브라우저에서만 시작 ──
+export async function boot(doc = globalThis.document, loc = globalThis.location) {
+  const code = codeFromSearch(loc?.search);
+  try {
+    render(doc, viewModel(await fetchPublic(code), code, Date.now()));
+  } catch {
+    render(doc, { state: 'error' });
+  }
+}
+if (typeof document !== 'undefined' && document.getElementById('app')) boot();
