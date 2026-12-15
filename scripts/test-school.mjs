@@ -83,7 +83,7 @@ eq(vSchool.school, { short_name: '부산예고', league: 'secondary', rank: 2, t
   above: { rank: 1, short_name: '선화예고', gap_sec: 100000 } }, '학교 카드 필드만');
 eq(vSchool.computedAt, Date.parse('2027-01-10T02:07:00+00:00'), '계산 시각');
 eq(vSchool.daysLeft, 22, '끝까지 며칠(1/10 12시 → 2/1 0시 = 21.5일 → 22)');
-eq(vSchool.phase, 'live', '겨루는 중');
+eq(vSchool.phase, 'live', '대항전 기간 중');
 eq(viewModel({ ...BASE }, null, Date.parse('2026-12-30T00:00:00Z')).phase, 'before', '시작 전');
 eq(viewModel({ ...BASE }, null, Date.parse('2027-02-02T00:00:00Z')).phase, 'ended', '끝남');
 eq(viewModel({ ...BASE }, null, Date.parse('2027-02-02T00:00:00Z')).daysLeft, 0, '끝나면 0일');
@@ -138,6 +138,16 @@ const rBoard = draw(vBoard);
 ok(rBoard.textContent.includes('선화예고') && rBoard.textContent.includes('한예종'), 'board: 두 리그 순위');
 ok(!/\d위 \S+까지/.test(rBoard.textContent), 'board: 학교 카드(위 학교까지) 없음');
 ok(rBoard.textContent.includes('끝까지 22일'), 'board: 끝까지 n일');
+
+// 대학 줄이 비면 대학교 순위판을 그리지 않는다(1회는 중·고등학교만)
+{
+  const vSec = viewModel({ ...BASE, leagues: { secondary, university: [] } }, null, NOW);
+  const rSec = draw(vSec);
+  ok(rSec.textContent.includes('중·고등학교 순위') && rSec.textContent.includes('선화예고'), '중·고등학교 순위판은 항상');
+  ok(!rSec.textContent.includes('대학교'), '대학 줄이 없으면 대학교 순위판 없음');
+  const rNone = draw(viewModel({ ...BASE, leagues: { secondary } }, null, NOW));
+  ok(!rNone.textContent.includes('대학교'), 'university 칸이 없어도 그린다');
+}
 
 // school — 학교 카드 + 그 리그 순위
 const rSchool = draw(vSchool);
@@ -208,7 +218,7 @@ ok(!/#[0-9a-fA-F]{3,6}/.test(page.replace(/#(fafafa|111|8e8e8e|fff|ffffff|e5e5e5
 ok(!/#[0-9a-fA-F]{3,6}/.test(rules.replace(/#(fafafa|111|8e8e8e|fff|ffffff|e5e5e5|ebebeb|privacy)\b/gi, '')), '규칙 페이지: 흑백 밖 색 없음');
 
 // ── 공식 규칙: 설계 §8.2 순서 ──
-const order = ['주최', '기간', '참여 자격', '세는 법', '리그', '선물', '발표', '학교 변경', '참여 취소', '부정 기록', '가입 전', '개인정보', 'Apple', '문의처'];
+const order = ['주최', '기간', '참여 자격', '세는 법', '참여 학교', '선물', '발표', '학교 변경', '참여 취소', '부정 기록', '가입 전', '개인정보', 'Apple', '문의처'];
 const heads = [...rules.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1]);
 let at = -1;
 for (const key of order) {
@@ -223,7 +233,16 @@ ok(rules.includes('munote@oneumart.com'), '문의처');
 ok(/주최[\s\S]{0,200}munote/.test(rules), '주최 munote');
 ok(/id="privacy"/.test(rules), '#privacy 구역');
 ok(rules.includes('2027년 3월 31일까지 보관한 뒤 지워요.'), '보관 기한(앱 동의 글과 같다)');
-ok(rules.includes('소리를 틀어 두는 등 실제 연습이 아닌 방법으로 쌓은 시간이 확인되면 그 시간을 빼고 다시 계산하며, 선물에서 제외할 수 있습니다.'), '부정 기록 문장(설계 §5.5 그대로)');
+ok(rules.includes('부정 기록으로 쌓은 시간이 확인되면 그 시간을 빼고 다시 계산하며, 선물에서 제외할 수 있습니다.'), '부정 기록 문장(대표님 고침)');
+ok(rules.includes('<p>부정 기록으로 쌓은 시간이 확인되면'), '부정 기록 문장이 이 말로 시작한다');
+ok(rules.includes('이번 1회 학교대항전은 중·고등학교만 참여할 수 있어요.'), '참여 학교 문장');
+ok(rules.includes('중·고등학교 학생이면 참여할 수 있어요.'), '참여 자격에 중·고등학교 학생');
+ok(rules.includes('1등 학교 상품은 무쵸 옷이에요. 정말 특별하게 1등 학교 교복으로 무쵸 옷을 만들어 드립니다(+ 추가 비밀 스페셜 선물).'), '선물 문장(대표님 글)');
+ok(rules.includes('대항전 기간: 2027년 1월 1일 0시부터 2027년 1월 31일 24시까지(한국 시간)'), '기간 줄');
+ok(rules.includes('합계는 1시간마다 업데이트하고,') && !rules.includes('다시 계산하고'), '업데이트 표현');
+ok(!/대학교|과잠|리그/.test(rules), '규칙에 대학교·과잠·리그 없음');
+ok(!/겨루|겨뤄/.test(rules + js + page), '겨루다 표현 없음(규칙·school.js·공유 페이지)');
+ok(!/2회/.test(rules), '2회 약속 없음');
 ok(rules.includes('2027년 1월 1일') && rules.includes('2027년 2월 1일'), '기간 날짜(설정 기본값)');
 ok(rules.includes('만 14세 이상'), '만 14세 이상');
 ok(rules.includes('10시간') && rules.includes('1시간'), '하루 10시간 · 참여 뒤 1시간');

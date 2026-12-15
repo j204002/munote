@@ -30,7 +30,7 @@ export function formatKst(timeMs) {
   return `${p.month}/${p.day} ${p.hour}:${p.minute}`;
 }
 
-// 주소 꼬리(?code=…)에서 학교 코드. 영문·숫자·- 20자 이하만 받는다(아니면 null → 리그 순위만 보인다).
+// 주소 꼬리(?code=…)에서 학교 코드. 영문·숫자·- 20자 이하만 받는다(아니면 null → 순위만 보인다).
 export function codeFromSearch(search) {
   const q = new URLSearchParams(String(search || ''));
   const raw = (q.get('code') ?? q.get('s') ?? '').trim();
@@ -108,7 +108,7 @@ function el(doc, tag, className, text) {
 
 function headline(doc, vm) {
   const when = vm.phase === 'before' ? `시작까지 ${vm.daysToStart}일`
-    : vm.phase === 'ended' ? (vm.isFinal ? '최종 결과' : '겨루기가 끝났어요')
+    : vm.phase === 'ended' ? (vm.isFinal ? '최종 결과' : '대항전 기간이 끝났어요')
     : `끝까지 ${vm.daysLeft}일`;
   const h = el(doc, 'header', 'head');
   h.append(el(doc, 'p', 'brand', 'MU:note'), el(doc, 'h1', null, `1월 학교대항전 · ${when}`));
@@ -170,7 +170,8 @@ export function render(doc, vm) {
   if (vm.state === 'school') {
     parts.push(schoolCard(doc, vm), board(doc, `${LEAGUE_NAME[vm.league]} 순위`, vm.top));
   } else {
-    parts.push(board(doc, '중·고등학교 순위', vm.boards.secondary), board(doc, '대학교 순위', vm.boards.university));
+    parts.push(board(doc, '중·고등학교 순위', vm.boards.secondary));
+    if (vm.boards.university.length > 0) parts.push(board(doc, '대학교 순위', vm.boards.university)); // 1회는 중·고등학교만 — 서버가 대학 줄을 보내면 그때 보인다
     if (vm.computedAt != null) parts.push(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
   }
   parts.push(cta(doc));
