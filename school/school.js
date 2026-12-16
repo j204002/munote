@@ -151,7 +151,11 @@ function cta(doc) {
   const box = el(doc, 'section', 'cta');
   const a = el(doc, 'a', 'btn', '앱 받고 우리 학교에 시간 보태기');
   a.setAttribute('href', GO_LINK);
-  box.append(a, el(doc, 'p', 'muted small', '닉네임은 앱 안에서, 같은 학교 참여자에게만 보여요.'));
+  box.append(
+    a,
+    el(doc, 'p', 'muted small', '만 14세 이상 회원만 참여할 수 있어요.'),
+    el(doc, 'p', 'muted small', '닉네임은 앱 안에서, 같은 학교를 고른 참여자에게만 보여요.'),
+  );
   return box;
 }
 
