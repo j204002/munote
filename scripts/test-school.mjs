@@ -267,6 +267,66 @@ if (existsSync(koPath)) {
   for (const s of sentences) ok(privacySection.includes(s), `동의 글 문장이 규칙에 있다: ${s.slice(0, 18)}…`);
 }
 
+// ── 개인정보처리방침 2026-12-29판(학교대항전) — 4개 언어 + 2026-12-22 보관본 ──
+{
+  const LANGS = [
+    { sfx: '', arch: 'privacy-2026-12-22.html', term: '학교대항전', meta: '시행일 2026-12-29 · 버전 2026-12-29', archNote: '이 페이지는 2026-12-22판입니다. 2026-12-29부터는 <a href="privacy.html">새 개인정보처리방침</a>이 적용됩니다.' },
+    { sfx: '-en', arch: 'privacy-2026-12-22-en.html', term: 'School Battle', meta: 'Effective 2026-12-29 · Version 2026-12-29', archNote: 'This page is the 2026-12-22 version. From 2026-12-29, the <a href="privacy-en.html">new Privacy Policy</a> applies.' },
+    { sfx: '-es', arch: 'privacy-2026-12-22-es.html', term: 'Batalla escolar', meta: 'Vigente desde 2026-12-29 · Versión 2026-12-29', archNote: 'Esta página es la versión 2026-12-22. Desde 2026-12-29 se aplica la <a href="privacy-es.html">nueva política de privacidad</a>.' },
+    { sfx: '-de', arch: 'privacy-2026-12-22-de.html', term: 'Schulduell', meta: 'Gültig ab 2026-12-29 · Version 2026-12-29', archNote: 'Diese Seite ist die Version 2026-12-22. Ab 2026-12-29 gilt die <a href="privacy-de.html">neue Datenschutzerklärung</a>.' },
+  ];
+  const KO = {
+    row: '<tr><td>학교대항전(선택)</td><td>고른 학교, 참여한 시각, 참여 동의 버전, 대항전 시간(1월 연습 시간 합계와 참여한 뒤의 합계), 집계에서 뺀 경우 그 사유</td><td>학교대항전에 참여할 때, 그 뒤 매시간 계산</td></tr>',
+    note: '<p class="note"><strong>학교대항전</strong>은 참여할 때 따로 동의를 받습니다. 학교는 참여자가 직접 고르며 따로 확인하지 않습니다. 같은 학교를 고른 참여자에게는 내 1월 연습 시간이 보이고, 그중 서로 친구인 사람에게만 내 이름(친구 탭의 이름)이 함께 보입니다. 학교별 연습 시간 합계·순위·참여 인원은 앱과 홈페이지에서 누구에게나 보입니다. 나와 차단 관계인 사람(어느 쪽이 차단했든)과는 참여자 목록에서 서로 보이지 않습니다. 가입 때 적은 학교는 학교 찾기를 미리 채우는 데만 씁니다.</p>',
+    purpose: '<li>학교대항전 운영 — 학교별 연습 시간 합계와 순위를 계산해 보여 주고, 부정 기록을 확인하고, 1위 학교 참여자에게 선물을 지급하기 위해</li>',
+    keep: '<li>학교대항전 정보(고른 학교·참여 시각·동의 버전·대항전 시간·집계에서 뺀 기록) — 2027년 3월 31일까지 보관한 뒤 삭제. 참여 동의를 거두면 참여 정보를 바로 지우고(집계에서 뺀 기록은 3월 31일까지 보관), 계정을 삭제하면 함께 즉시 삭제. 사람 정보가 없는 학교별 합계·순위는 남을 수 있습니다.</li>',
+    rev: '2026-12-29: 학교대항전(선택) 추가 — 수집 항목·이용 목적·보유 기간, 누구에게 무엇이 보이는지',
+  };
+  const section = (html, n) => { const a = html.indexOf(`<h2>${n}.`); const b = html.indexOf('<h2>', a + 5); return html.slice(a, b); };
+  const lastLi = (html) => { const l = html.match(/<li>[\s\S]*?<\/li>/g); return l[l.length - 1]; };
+  for (const L of LANGS) {
+    const page = read(`../privacy${L.sfx}.html`);
+    ok(page.includes(L.meta), `${L.sfx || 'ko'} 방침 머리 2026-12-29`);
+    ok(!/(시행일|Effective|Vigente desde|Gültig ab) 2026-12-22/.test(page), `${L.sfx || 'ko'} 방침에 옛 시행일이 남지 않았다`);
+    ok(page.includes(`href="${L.arch}"`), `${L.sfx || 'ko'} 방침이 2026-12-22 보관본으로 이어진다`);
+    ok(page.indexOf(`href="${L.arch}"`) < page.indexOf(`href="privacy-2026-12-04${L.sfx}.html"`), `${L.sfx || 'ko'} 이전 판 목록 맨 앞이 2026-12-22`);
+    ok(page.includes('2026-12-29'), `${L.sfx || 'ko'} 개정 기록에 2026-12-29`);
+    const s1 = section(page, 1), s2 = section(page, 2), s4 = section(page, 4);
+    ok(s1.includes(L.term), `${L.sfx || 'ko'} §1에 ${L.term}`);
+    ok((s1.match(new RegExp(`<tr><td>[^<]*${L.term}[^<]*</td>`, 'g')) || []).length === 1, `${L.sfx || 'ko'} §1 표에 학교대항전 행 하나`);
+    ok(new RegExp(`<p class="note"><strong>${L.term}</strong>`).test(s1), `${L.sfx || 'ko'} §1 설명에 굵은 ${L.term} 단락`);
+    ok(lastLi(s2).includes(L.term), `${L.sfx || 'ko'} §2 맨 끝 항목이 학교대항전`);
+    ok(lastLi(s4).includes(L.term) && /2027/.test(lastLi(s4)), `${L.sfx || 'ko'} §4 맨 끝 항목이 학교대항전(2027 보관)`);
+    // 학교대항전 행은 친구 알림 행 바로 뒤, 단락은 '놀러가면' 단락 바로 뒤
+    const rows = s1.match(/<tr>[\s\S]*?<\/tr>/g);
+    const ri = rows.findIndex((r) => r.includes(L.term));
+    ok(ri > 0 && /<td>[^<]*(친구 알림|Friend notifications|Avisos de amigos|Freunde-Benachrichtigungen)/.test(rows[ri - 1]), `${L.sfx || 'ko'} 행 위치: 친구 알림 바로 뒤`);
+    const notes = s1.match(/<p class="note">[\s\S]*?<\/p>/g);
+    const ni = notes.findIndex((r) => r.startsWith(`<p class="note"><strong>${L.term}</strong>`));
+    ok(ni > 0 && /<p class="note">(친구의 연습실에 놀러가면|When you visit a friend|Cuando visitas la sala|Wenn du den Übungsraum)/.test(notes[ni - 1]), `${L.sfx || 'ko'} 단락 위치: 놀러가기 단락 바로 뒤`);
+    // 보관본
+    ok(existsSync(abs(`../${L.arch}`)), `${L.arch} 있다`);
+    const ar = read(`../${L.arch}`);
+    ok(ar.includes('<meta name="robots" content="noindex">'), `${L.arch} noindex`);
+    ok(/2026-12-22 · /.test(ar) && !ar.includes('2026-12-29 · '), `${L.arch} 버전은 2026-12-22`);
+    ok(ar.includes(L.archNote), `${L.arch} 윗글: 2026-12-29부터 새 방침`);
+    ok(!/<p class="meta">[^\n]*href="privacy(-en|-es|-de)?\.html"/.test(ar), `${L.arch} 말 바꿈 링크는 보관본끼리`);
+    ok(!ar.includes('학교대항전') && !ar.includes('School Battle') && !ar.includes('Batalla escolar') && !ar.includes('Schulduell'), `${L.arch}에 학교대항전 글이 없다(12-22판 그대로)`);
+    // 12-04 보관본은 새 방침 링크가 12-22 보관본을 가리킨다
+    const a04 = read(`../privacy-2026-12-04${L.sfx}.html`);
+    ok(a04.includes(`href="${L.arch}"`), `12-04${L.sfx} 보관본의 '새 방침' 링크가 12-22 보관본`);
+  }
+  // 한국어 정확한 글
+  const ko = read('../privacy.html');
+  ok(ko.includes('<p class="note"><strong>이 방침은 2026-12-29부터 적용됩니다. 그 전까지는 <a href="privacy-2026-12-22.html">2026-12-22판</a>이 적용됩니다.</strong></p>'), 'ko 윗글');
+  for (const k of ['row', 'note', 'purpose', 'keep']) ok(ko.includes(KO[k]), `ko 학교대항전 ${k} 정확한 글`);
+  ok(ko.includes(`<span class="note">${KO.rev}</span><br>\n  <span class="note">2026-12-22:`), 'ko 개정 기록이 맨 위');
+  ok(ko.includes('<a href="privacy-2026-12-22.html">2026-12-22판</a> · <a href="privacy-2026-12-04.html">2026-12-04판</a>'), 'ko 이전 판 목록');
+  // 12-22판 보관본은 지금 live 방침의 12-22 글 그대로(학교대항전만 빠짐) — 방침 본문 길이가 12-22판 + 학교대항전 4곳
+  const koArch = read('../privacy-2026-12-22.html');
+  for (const k of ['row', 'note', 'purpose', 'keep']) ok(!koArch.includes(KO[k]), `ko 보관본에 ${k} 없음`);
+}
+
 // ── 링크 그림 ──
 const png = readFileSync(abs('../img/school-battle-og.png'));
 eq(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'PNG 서명');
