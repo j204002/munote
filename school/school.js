@@ -67,7 +67,7 @@ function rowOf(r, mineCode) {
 const rowsOf = (list, mineCode) => (Array.isArray(list) ? list.slice(0, 10).map((r) => rowOf(r, mineCode)) : []);
 
 export function viewModel(data, code, nowMs) {
-  if (!data || data.enabled !== true) return { state: 'off', school: null, league: null, top: [], boards: null, computedAt: null, daysLeft: 0, daysToStart: 0, phase: 'off', isFinal: false };
+  if (!data || data.enabled !== true) return { state: 'off', school: null, league: null, top: [], boards: null, computedAt: null, daysLeft: 0, daysToStart: 0, phase: 'off', isFinal: false, published: false };
   const startsAt = ms(data.starts_at);
   const endsAt = ms(data.ends_at);
   const phase = startsAt != null && nowMs < startsAt ? 'before' : endsAt != null && nowMs >= endsAt ? 'ended' : 'live';
@@ -95,6 +95,7 @@ export function viewModel(data, code, nowMs) {
     daysToStart: startsAt != null ? Math.max(0, Math.ceil((startsAt - nowMs) / DAY_MS)) : 0,
     phase,
     isFinal: data.is_final === true,
+    published: data.results_published === true,
   };
 }
 
@@ -108,25 +109,40 @@ function el(doc, tag, className, text) {
 
 function headline(doc, vm) {
   const when = vm.phase === 'before' ? `시작까지 ${vm.daysToStart}일`
-    : vm.phase === 'ended' ? (vm.isFinal ? '최종 결과' : '대항전 기간이 끝났어요')
+    : vm.phase === 'ended' ? (vm.published ? '최종 결과' : '대항전 기간이 끝났어요')
     : `끝까지 ${vm.daysLeft}일`;
   const h = el(doc, 'header', 'head');
-  h.append(el(doc, 'p', 'brand', 'MU:note'), el(doc, 'h1', null, `1월 학교대항전 · ${when}`));
+  h.append(el(doc, 'p', 'brand', 'MU:note'), el(doc, 'h1', null, `제1회 학교대항전 · ${when}`));
   return h;
 }
+
+// 앱과 같이: 순위·합계는 진행 중(live)과 결과 발표 뒤에만 보인다
+const showsRanks = (vm) => vm.phase === 'live' || (vm.phase === 'ended' && vm.published);
 
 function schoolCard(doc, vm) {
   const s = vm.school;
   const card = el(doc, 'section', 'card');
-  card.append(
-    el(doc, 'p', 'muted', LEAGUE_NAME[s.league]),
-    el(doc, 'h2', null, s.short_name),
-    el(doc, 'p', 'big', `${s.rank}위`),
-    el(doc, 'p', null, `합계 ${formatHours(s.total_sec)}시간 · ${s.members}명`),
-    el(doc, 'p', 'muted', s.above ? `${s.above.rank}위 ${s.above.short_name}까지 ${formatHours(s.above.gap_sec)}시간` : '지금 1위예요'),
-  );
-  if (vm.computedAt != null) card.append(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
+  card.append(el(doc, 'p', 'muted', LEAGUE_NAME[s.league]), el(doc, 'h2', null, s.short_name));
+  if (showsRanks(vm)) {
+    card.append(
+      el(doc, 'p', 'big', `${s.rank}위`),
+      el(doc, 'p', null, `합계 ${formatHours(s.total_sec)}시간 · ${s.members}명`),
+      el(doc, 'p', 'muted', s.above ? `${s.above.rank}위 ${s.above.short_name}까지 ${formatHours(s.above.gap_sec)}시간` : '지금 1위예요'),
+    );
+    if (vm.computedAt != null) card.append(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
+  } else {
+    card.append(el(doc, 'p', null, `${s.members}명 참여`));
+    if (vm.phase === 'before') card.append(el(doc, 'p', 'muted', '1월 1일 시작'));
+  }
   return card;
+}
+
+// 순위 대신 보이는 안내(시작 전 · 집계 중)
+function holdNotice(doc, vm) {
+  const sec = el(doc, 'section', 'board');
+  if (vm.phase === 'before') sec.append(el(doc, 'p', 'muted', '순위는 1월 1일부터 보여요.'));
+  else sec.append(el(doc, 'p', 'muted', '집계 중이에요.'), el(doc, 'p', 'muted', '결과는 2월 1일에 알려 드려요.'));
+  return sec;
 }
 
 function board(doc, title, rows) {
@@ -171,8 +187,11 @@ export function render(doc, vm) {
     return;
   }
   const parts = [headline(doc, vm)];
+  const ranks = showsRanks(vm);
   if (vm.state === 'school') {
-    parts.push(schoolCard(doc, vm), board(doc, `${LEAGUE_NAME[vm.league]} 순위`, vm.top));
+    parts.push(schoolCard(doc, vm), ranks ? board(doc, `${LEAGUE_NAME[vm.league]} 순위`, vm.top) : holdNotice(doc, vm));
+  } else if (!ranks) {
+    parts.push(holdNotice(doc, vm));
   } else {
     parts.push(board(doc, '중·고등학교 순위', vm.boards.secondary));
     if (vm.boards.university.length > 0) parts.push(board(doc, '대학교 순위', vm.boards.university)); // 1회는 중·고등학교만 — 서버가 대학 줄을 보내면 그때 보인다

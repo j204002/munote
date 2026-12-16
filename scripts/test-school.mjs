@@ -168,6 +168,45 @@ eq(GO_LINK, '../go/?utm_source=school&utm_medium=share&utm_campaign=school_battl
 const vFirst = viewModel({ ...BASE, school: { ...mySchool, rank: 1, above: null } }, 'S200', NOW);
 ok(draw(vFirst).textContent.includes('지금 1위'), '1위 문구');
 
+
+// ── 시작 전 · 끝난 뒤(결과 발표 전) · 발표 뒤 — 앱과 같이 live·발표 뒤에만 순위 ──
+{
+  const BEFORE = Date.parse('2026-12-30T00:00:00Z'); // KST 12/30 → 시작까지 2일
+  const AFTER = Date.parse('2027-02-02T00:00:00Z');
+  const rankish = (txt) => /\d+위|시간|지금 1위|까지 \d/.test(txt.split('앱 받고')[0].replace(/시작까지 \d+일/, ''));
+  for (const [label, data, code] of [['학교', { ...BASE, school: mySchool }, 'S200'], ['전체', { ...BASE }, null]]) {
+    const r = draw(viewModel(data, code, BEFORE));
+    const x = r.textContent;
+    ok(x.includes('제1회 학교대항전 · 시작까지 2일'), `시작 전(${label}): 머리글`);
+    ok(x.includes('순위는 1월 1일부터 보여요.'), `시작 전(${label}): 순위 자리 안내`);
+    ok(!rankish(x) && !x.includes('선화예고') && !x.includes('한예종'), `시작 전(${label}): 순위·합계·학교 줄 없음`);
+    ok(!r.all().some((e) => e.tag === 'ol'), `시작 전(${label}): 순위 목록 없음`);
+    if (code) {
+      ok(x.includes('부산예고') && x.includes('25명 참여') && x.includes('1월 1일 시작') && x.includes('중·고등학교'), '시작 전: 학교 카드(이름·n명 참여·1월 1일 시작)');
+      ok(!x.includes('2위') && !x.includes('222.2') && !x.includes('지금 1위'), '시작 전: 카드에 순위·합계 없음');
+    }
+    ok(x.includes('앱 받고 우리 학교에 시간 보태기'), `시작 전(${label}): 받기 안내는 그대로`);
+  }
+  for (const published of [false]) {
+    for (const [label, code, school] of [['학교', 'S200', mySchool], ['전체', null, null]]) {
+      for (const isFinal of [false, true]) {
+        const r = draw(viewModel({ ...BASE, school, results_published: published, is_final: isFinal }, code, AFTER));
+        const x = r.textContent;
+        ok(x.includes('제1회 학교대항전 · 대항전 기간이 끝났어요') && !x.includes('최종 결과'), `끝남·발표 전(${label}, final=${isFinal}): 머리글`);
+        ok(x.includes('집계 중이에요.') && x.includes('결과는 2월 1일에 알려 드려요.'), `끝남·발표 전(${label}): 집계 안내 두 줄`);
+        ok(!rankish(x) && !x.includes('선화예고') && !r.all().some((e) => e.tag === 'ol'), `끝남·발표 전(${label}): 순위 없음`);
+        if (code) ok(x.includes('부산예고') && x.includes('25명 참여') && !x.split('앱 받고')[0].includes('시간'), '끝남·발표 전: 카드는 이름·n명 참여만');
+      }
+    }
+  }
+  const pub = draw(viewModel({ ...BASE, school: mySchool, results_published: true, is_final: true }, 'S200', AFTER)).textContent;
+  ok(pub.includes('제1회 학교대항전 · 최종 결과') && pub.includes('2위') && pub.includes('선화예고'), '발표 뒤: 최종 결과 + 순위');
+  const pubNoFinal = draw(viewModel({ ...BASE, results_published: true, is_final: false }, null, AFTER)).textContent;
+  ok(pubNoFinal.includes('최종 결과') && pubNoFinal.includes('선화예고'), '발표 뒤: results_published만으로 최종 결과');
+  const liveT = draw(vSchool).textContent;
+  ok(liveT.includes('제1회 학교대항전 · 끝까지 22일') && liveT.includes('2위') && liveT.includes('222.2시간') && !liveT.includes('1월 1일 시작'), '진행 중은 그대로');
+}
+
 // 오류 — 짧은 한 줄
 const rErr = draw({ state: 'error' });
 ok(rErr.textContent.includes('잠시 뒤 다시 열어 주세요.'), '오류 문구');
@@ -210,7 +249,10 @@ for (const [name, h] of [['school/index.html', page], ['school/rules/index.html'
 }
 ok(/<meta property="og:image" content="https:\/\/oneumart\.com\/munote\/img\/school-battle-og\.png"/.test(page), 'og:image는 https 절대 주소');
 ok(/<meta property="og:title" content="우리 학교 연습 순위는\?"/.test(page), 'og:title');
-ok(/<meta property="og:description" content="MU:note 1월 학교대항전"/.test(page), 'og:description');
+ok(/<meta property="og:description" content="MU:note 제1회 학교대항전"/.test(page), 'og:description')
+ok(page.includes('<title>MU:note 제1회 학교대항전</title>') && page.includes('<meta name="description" content="MU:note 제1회 학교대항전"'), '공유 페이지 title·description 제1회')
+ok(rules.includes('<title>MU:note 제1회 학교대항전 공식 규칙</title>') && rules.includes('<h1>MU:note 제1회 학교대항전 공식 규칙</h1>'), '규칙 title·h1 제1회')
+ok(!js.includes('1월 학교대항전') && !page.includes('1월 학교대항전') && !rules.includes('1월 학교대항전'), '1월 학교대항전 이름이 남지 않았다');
 ok(/<script type="module" src="school\.js"><\/script>/.test(page), 'school.js를 module로');
 ok(!read('../sitemap.xml').includes('/munote/school'), 'sitemap에 없음');
 ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js), 'school.js에 innerHTML류 없음');
@@ -259,7 +301,14 @@ ok(!/\b0\d{1,2}-\d{3,4}-\d{4}\b/.test(page + rules), '전화번호 없음');
 
 // 앱의 동의 글과 같은 내용 — 앱 저장소(옆 폴더)에 있을 때 대조
 const koPath = abs('../../practice-app-sb/locales/ko.json');
+// 앱 저장소는 이 스크립트 기준 ../../practice-app-sb (= MUnote/practice-app-sb). 없으면 조용히 넘기지 않고 실패한다.
+// 앱 저장소 없이 돌릴 때만 --no-app (그러면 이 대조를 건너뛴다고 출력).
+if (!existsSync(koPath)) {
+  if (process.argv.includes('--no-app')) console.log(`건너뜀(--no-app): 앱 동의 글 대조 — 앱 파일 없음: ${koPath}`);
+  else { console.error(`앱 저장소의 ko.json을 찾지 못했다: ${koPath}\n앱 없이 돌리려면 --no-app 을 붙인다(동의 글 대조는 건너뜀).`); process.exit(1); }
+}
 if (existsSync(koPath)) {
+  eq(JSON.parse(readFileSync(koPath, 'utf8')).schoolBattle?.title, '제1회 학교대항전', '앱 제목도 제1회 학교대항전');
   const body = JSON.parse(readFileSync(koPath, 'utf8')).schoolBattle?.consent?.body;
   ok(typeof body === 'string' && body.length > 20, '앱 동의 글을 읽었다');
   const sentences = body.split('\n').filter(Boolean);
@@ -347,5 +396,28 @@ try {
   const v = verdict(res);
   ok(v.pass, `대외비 이름 없음: ${v.detail}`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
+
+
+// ── 계정 삭제 페이지: 학교대항전 참여 정보 줄(연습 음표 줄 바로 뒤) · 방침 en/es '즉시' ──
+{
+  const DEL = [
+    ['delete-account.html', '연습 음표를 계산하려고 기록별로 남긴 정보(인정한 연습 시간 등)', '학교대항전 참여 정보(고른 학교·참여 시각·동의 버전·대항전 시간·집계에서 뺀 기록)'],
+    ['delete-account-en.html', 'Information kept per record to calculate practice notes', 'School Battle participation information (the school you chose, when you joined, consent version, battle time, records left out of the tally)'],
+    ['delete-account-es.html', 'La información que se guarda por cada registro para calcular las notas de práctica', 'Información de participación en la Batalla escolar (escuela elegida, momento de participación, versión del consentimiento, tiempo de la batalla, registros dejados fuera del recuento)'],
+    ['delete-account-de.html', 'Die Angaben, die je Aufzeichnung zur Berechnung der Übungsnoten gespeichert wurden', 'Teilnahmedaten zum Schulduell (gewählte Schule, Teilnahmezeitpunkt, Einwilligungsversion, Duellzeit, aus der Wertung genommene Aufzeichnungen)'],
+  ];
+  for (const [f, prev, line] of DEL) {
+    const h = read(`../${f}`);
+    const lis = [...h.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+    const i = lis.findIndex((x) => x.includes(prev));
+    ok(i >= 0, `${f}: 연습 음표 줄 있다`);
+    ok(lis[i + 1] === line, `${f}: 연습 음표 줄 바로 뒤에 학교대항전 줄`);
+    ok(h.split(line).length === 2, `${f}: 학교대항전 줄은 한 번`);
+  }
+  for (const [f, want] of [['privacy-en.html', 'and when you delete your account it is deleted immediately together with it.'], ['privacy-es.html', 'y si eliminas tu cuenta se elimina de inmediato junto con ella.'], ['privacy-de.html', 'sofort gelöscht']]) {
+    ok(read(`../${f}`).includes(want), `${f}: 계정 삭제 시 '즉시'`);
+  }
+}
+
 
 console.log(`school: ${n}개 통과`);
