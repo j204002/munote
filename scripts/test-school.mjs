@@ -326,8 +326,8 @@ const NO_APP = process.argv.includes('--no-app');
 // 앱 폴더: 기본은 ../../practice-app-sb, 환경변수 SCHOOL_APP_DIR이 있으면 그 폴더(게시 때 practice-app으로 돌릴 때)
 const APP_DIR = process.env.SCHOOL_APP_DIR ? process.env.SCHOOL_APP_DIR.replace(/\/+$/, '') : abs('../../practice-app-sb');
 const koPath = `${APP_DIR}/locales/ko.json`;
-// 앱 저장소는 이 스크립트 기준 ../../practice-app-sb (= MUnote/practice-app-sb). 없으면 조용히 넘기지 않고 실패한다.
-// 앱 저장소 없이 돌릴 때만 --no-app (그러면 이 대조를 건너뛴다고 출력).
+// 앱 저장소는 APP_DIR(기본 ../../practice-app-sb = MUnote/practice-app-sb · SCHOOL_APP_DIR로 바꿀 수 있음). 없으면 조용히 넘기지 않고 실패한다.
+// 앱 저장소 없이 돌릴 때만 --no-app (그러면 앱에 기대는 대조 둘 — 동의 글·대외비 이름 검사 — 을 건너뛴다고 출력).
 if (NO_APP) console.log(`건너뜀(--no-app): 앱 동의 글 대조`);
 else if (!existsSync(koPath)) {
   console.error(`앱 저장소의 ko.json을 찾지 못했다: ${koPath}\n앱 없이 돌리려면 --no-app 을 붙인다(동의 글 대조는 건너뜀).`);
