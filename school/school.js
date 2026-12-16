@@ -154,7 +154,7 @@ function cta(doc) {
   box.append(
     a,
     el(doc, 'p', 'muted small', '만 14세 이상 회원만 참여할 수 있어요.'),
-    el(doc, 'p', 'muted small', '닉네임은 앱 안에서, 같은 학교를 고른 참여자에게만 보여요.'),
+    el(doc, 'p', 'muted small', '닉네임은 앱 안에서, 같은 학교 참여자 중 서로 친구인 사람에게만 보여요.'),
   );
   return box;
 }

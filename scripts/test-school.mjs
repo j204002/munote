@@ -158,7 +158,7 @@ ok(t.includes('1/10 11:07 계산'), 'school: 계산 시각(KST)');
 ok(t.includes('끝까지 22일'), 'school: 끝까지 n일');
 ok(t.includes('중·고등학교') && !t.includes('한예종'), 'school: 내 리그 순위만');
 ok(t.includes('앱 받고 우리 학교에 시간 보태기'), 'school: 받기 안내');
-ok(t.includes('닉네임은 앱 안에서, 같은 학교를 고른 참여자에게만 보여요.'), 'school: 닉네임 안내');
+ok(t.includes('닉네임은 앱 안에서, 같은 학교 참여자 중 서로 친구인 사람에게만 보여요.'), 'school: 닉네임 안내');
 ok(t.includes('만 14세 이상 회원만 참여할 수 있어요.'), 'school: 14세 이상 안내');
 ok(t.indexOf('만 14세 이상 회원만') < t.indexOf('닉네임은 앱 안에서'), 'school: 14세 줄이 닉네임 줄보다 먼저');
 eq(links(rSchool), [GO_LINK], '스토어 버튼은 go 링크 하나');
