@@ -299,15 +299,41 @@ ok(rules.includes('10시간') && rules.includes('1시간'), '하루 10시간 · 
 ok(!/@(?!oneumart\.com)[a-z0-9.-]+\.[a-z]+/i.test(page + rules), '문의 메일 말고 다른 메일 없음');
 ok(!/\b0\d{1,2}-\d{3,4}-\d{4}\b/.test(page + rules), '전화번호 없음');
 
+// ── 버튼 글: 끝난 뒤(집계 중·발표 뒤)는 "MU:note 받기" + 참여 안내 두 줄 없음, 시작 전·진행 중은 그대로 ──
+{
+  const LIVE = NOW;
+  const BEFORE2 = Date.parse('2026-12-30T00:00:00Z');
+  const AFTER2 = Date.parse('2027-02-02T00:00:00Z');
+  const JOIN = '앱 받고 우리 학교에 시간 보태기';
+  const L14 = '만 14세 이상 회원만 참여할 수 있어요.';
+  const LNICK = '닉네임은 앱 안에서, 같은 학교 참여자 중 서로 친구인 사람에게만 보여요.';
+  const btn = (root) => root.all().find((x) => x.tag === 'a');
+  for (const [label, published] of [['집계 중', false], ['발표 뒤', true]]) {
+    const r = draw(viewModel({ ...BASE, school: mySchool, results_published: published, is_final: published }, 'S200', AFTER2));
+    const x = r.textContent;
+    eq(btn(r).textContent, 'MU:note 받기', `끝남(${label}): 버튼 글`);
+    eq(links(r), [GO_LINK], `끝남(${label}): 같은 go 링크`);
+    ok(!x.includes(JOIN) && !x.includes(L14) && !x.includes(LNICK), `끝남(${label}): 참여 안내 문구 없음`);
+  }
+  for (const [label, now] of [['시작 전', BEFORE2], ['진행 중', LIVE]]) {
+    const x = draw(viewModel({ ...BASE, school: mySchool }, 'S200', now)).textContent;
+    ok(x.includes(JOIN) && x.includes(L14) && x.includes(LNICK), `${label}: 버튼·안내 두 줄 그대로`);
+  }
+}
+
 // 앱의 동의 글과 같은 내용 — 앱 저장소(옆 폴더)에 있을 때 대조
-const koPath = abs('../../practice-app-sb/locales/ko.json');
+const NO_APP = process.argv.includes('--no-app');
+// 앱 폴더: 기본은 ../../practice-app-sb, 환경변수 SCHOOL_APP_DIR이 있으면 그 폴더(게시 때 practice-app으로 돌릴 때)
+const APP_DIR = process.env.SCHOOL_APP_DIR ? process.env.SCHOOL_APP_DIR.replace(/\/+$/, '') : abs('../../practice-app-sb');
+const koPath = `${APP_DIR}/locales/ko.json`;
 // 앱 저장소는 이 스크립트 기준 ../../practice-app-sb (= MUnote/practice-app-sb). 없으면 조용히 넘기지 않고 실패한다.
 // 앱 저장소 없이 돌릴 때만 --no-app (그러면 이 대조를 건너뛴다고 출력).
-if (!existsSync(koPath)) {
-  if (process.argv.includes('--no-app')) console.log(`건너뜀(--no-app): 앱 동의 글 대조 — 앱 파일 없음: ${koPath}`);
-  else { console.error(`앱 저장소의 ko.json을 찾지 못했다: ${koPath}\n앱 없이 돌리려면 --no-app 을 붙인다(동의 글 대조는 건너뜀).`); process.exit(1); }
+if (NO_APP) console.log(`건너뜀(--no-app): 앱 동의 글 대조`);
+else if (!existsSync(koPath)) {
+  console.error(`앱 저장소의 ko.json을 찾지 못했다: ${koPath}\n앱 없이 돌리려면 --no-app 을 붙인다(동의 글 대조는 건너뜀).`);
+  process.exit(1);
 }
-if (existsSync(koPath)) {
+if (!NO_APP && existsSync(koPath)) {
   eq(JSON.parse(readFileSync(koPath, 'utf8')).schoolBattle?.title, '제1회 학교대항전', '앱 제목도 제1회 학교대항전');
   const body = JSON.parse(readFileSync(koPath, 'utf8')).schoolBattle?.consent?.body;
   ok(typeof body === 'string' && body.length > 20, '앱 동의 글을 읽었다');
@@ -382,20 +408,23 @@ eq(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'PNG 서명');
 eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], '1200×630');
 
 // ── 대외비 검사: 새 파일 전부를 zip으로 묶어 앱 저장소의 검사기로 읽는다(바이트까지). 검사기가 없으면 실패한다 ──
-const scanPath = abs('../../practice-app-sb/scripts/lib/confidentialScan.mjs');
-assert.ok(existsSync(scanPath), `대외비 검사기가 없다: ${scanPath}`);
-const { scanArchiveForName, verdict } = await import(pathToFileURL(scanPath).href);
-const dir = mkdtempSync(join(tmpdir(), 'school-scan-'));
-try {
-  const files = ['school/index.html', 'school/school.js', 'school/rules/index.html', 'img/school-battle-og.png', 'scripts/test-school.mjs'];
-  const names = files.map((f, i) => { const to = join(dir, `${i}-${f.split('/').pop()}`); copyFileSync(abs('../' + f), to); return `${i}-${f.split('/').pop()}`; });
-  const zip = join(dir, 'new-files.zip');
-  execFileSync('zip', ['-q', zip, ...names], { cwd: dir });
-  const res = scanArchiveForName(zip);
-  ok(res.scanned === files.length, `검사한 파일 수 ${res.scanned}`);
-  const v = verdict(res);
-  ok(v.pass, `대외비 이름 없음: ${v.detail}`);
-} finally { rmSync(dir, { recursive: true, force: true }); }
+if (NO_APP) console.log('건너뜀(--no-app): 대외비 검사(앱 저장소의 검사기 필요)');
+else {
+  const scanPath = `${APP_DIR}/scripts/lib/confidentialScan.mjs`;
+  assert.ok(existsSync(scanPath), `대외비 검사기가 없다: ${scanPath}`);
+  const { scanArchiveForName, verdict } = await import(pathToFileURL(scanPath).href);
+  const dir = mkdtempSync(join(tmpdir(), 'school-scan-'));
+  try {
+    const files = ['school/index.html', 'school/school.js', 'school/rules/index.html', 'img/school-battle-og.png', 'scripts/test-school.mjs'];
+    const names = files.map((f, i) => { const to = join(dir, `${i}-${f.split('/').pop()}`); copyFileSync(abs('../' + f), to); return `${i}-${f.split('/').pop()}`; });
+    const zip = join(dir, 'new-files.zip');
+    execFileSync('zip', ['-q', zip, ...names], { cwd: dir });
+    const res = scanArchiveForName(zip);
+    ok(res.scanned === files.length, `검사한 파일 수 ${res.scanned}`);
+    const v = verdict(res);
+    ok(v.pass, `대외비 이름 없음: ${v.detail}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
 
 
 // ── 계정 삭제 페이지: 학교대항전 참여 정보 줄(연습 음표 줄 바로 뒤) · 방침 en/es '즉시' ──
