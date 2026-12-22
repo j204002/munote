@@ -75,6 +75,44 @@
         "de": "Weihnachts-Special im Dezember. Nur diesen Monat. In einer verschneiten Nacht stehen drei Figuren nebeneinander: eine im Rentierkostüm mit Rentier-Haarreif, eine im Weihnachtsmann-Kostüm mit Handglocke und eine mit Weihnachtsmütze und Lichterkette."
       },
       "action": "store.special"
+    },
+    {
+      "id": "special-last-2026-12",
+      "from": "2026-12-31",
+      "until": "2026-12-31",
+      "audience": "all",
+      "title": {
+        "ko": "오늘이 이번 달 스페셜 마지막 날이에요",
+        "en": "Today is the last day of this month's special",
+        "es": "Hoy es el último día del especial",
+        "de": "Heute ist der letzte Tag des Specials"
+      },
+      "body": {
+        "ko": "내일부터는 팔지 않아요.",
+        "en": "They won't be on sale from tomorrow.",
+        "es": "A partir de mañana ya no estarán a la venta.",
+        "de": "Ab morgen sind sie nicht mehr erhältlich."
+      },
+      "action": "store.special"
+    },
+    {
+      "id": "special-last-2027-01",
+      "from": "2027-01-31",
+      "until": "2027-01-31",
+      "audience": "all",
+      "title": {
+        "ko": "오늘이 이번 달 스페셜 마지막 날이에요",
+        "en": "Today is the last day of this month's special",
+        "es": "Hoy es el último día del especial",
+        "de": "Heute ist der letzte Tag des Specials"
+      },
+      "body": {
+        "ko": "내일부터는 팔지 않아요.",
+        "en": "They won't be on sale from tomorrow.",
+        "es": "A partir de mañana ya no estarán a la venta.",
+        "de": "Ab morgen sind sie nicht mehr erhältlich."
+      },
+      "action": "store.special"
     }
   ],
   "banners": [

@@ -410,6 +410,9 @@
   .lang-hint-inner { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 40px; padding-top: 6px; padding-bottom: 6px; position: relative; }
   .lang-hint-text { opacity: 0.78; }
   .lang-hint-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  /* 무쵸 배경화면 나눔 띠(2026-12 잠시) — wallpaper/ 로. 12월이 지나면 이 줄과 아래 띠를 뺀다 */
+  .wp-bar { display: block; background: var(--ink); color: #fff; text-align: center; font-size: 14px; font-weight: 600; text-decoration: none; padding: 10px 16px; }
+  .wp-bar span { text-decoration: underline; text-underline-offset: 3px; }
   .lang-hint-close { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #fff; opacity: 0.7; font-size: 18px; line-height: 1; padding: 6px; cursor: pointer; }
   .lang-hint-close:hover { opacity: 1; }
   @media (max-width: 520px) { .lang-hint-inner { flex-direction: column; gap: 2px; padding-right: 44px; padding-left: 16px; align-items: flex-start; justify-content: center; } }
@@ -531,6 +534,7 @@
 })();
 </script>
 
+<a class="wp-bar" href="wallpaper/"><span>무쵸 크리스마스 배경화면 받기 →</span></a>
 <nav class="nav" id="nav" aria-label="주 메뉴">
   <div class="wrap nav-inner">
     <a class="nav-brand" href="#top"><img src="img/logo-horizontal.png" alt="MU:note" /></a>
