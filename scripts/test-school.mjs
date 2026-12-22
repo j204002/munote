@@ -169,6 +169,34 @@ const vFirst = viewModel({ ...BASE, school: { ...mySchool, rank: 1, above: null 
 ok(draw(vFirst).textContent.includes('지금 1위'), '1위 문구');
 
 
+// ── 1월 1일 0시부터 첫 연습이 계산될 때까지: 연습 시간이 0인 학교는 서버가 순위를 비워 보낸다(rank null · 0112) ──
+// 빈 순위를 0으로 읽어 "0위"·"지금 1위예요"가 나오면 안 된다(전체 코드 리뷰 A8-01, 2026-12-22)
+{
+  const zero = [{ ...row(1, '선화예고', 0, 30), rank: null }, { ...row(2, '부산예고', 0, 25), rank: null }];
+  const zeroSchool = { ...mySchool, rank: null, total_sec: 0, above: null };
+  const vm = viewModel({ ...BASE, school: zeroSchool, leagues: { secondary: zero, university } }, 'S200', NOW);
+  eq(vm.school.rank, null, '빈 순위는 null 그대로(0이 아니다)');
+  eq(vm.top.map((r) => r.rank), [null, null], '순위판 줄의 빈 순위도 null 그대로');
+  const x = draw(vm).textContent;
+  ok(!/\d+위|null|undefined|NaN/.test(x), '빈 순위: "0위"·"1위"·null 글자 없음');
+  ok(!x.includes('지금 1위'), '빈 순위: "지금 1위예요" 없음');
+  ok(x.includes('아직 순위가 없어요.'), '빈 순위: 카드에 아직 순위가 없다는 안내');
+  ok(x.includes('부산예고') && x.includes('25명') && x.includes('선화예고'), '빈 순위: 학교 이름과 인원은 그대로');
+  const b = draw(viewModel({ ...BASE, leagues: { secondary: zero, university } }, null, NOW));
+  eq(b.all().filter((e) => e.className === 'rank').map((e) => e.textContent), ['-', '-', '1위', '2위'], '전체 순위판: 빈 순위는 - · 시간이 있는 리그는 그대로');
+  // 옛 서버(0112 적용 전)가 순위를 보내면 그대로 그린다 — 웹이 먼저 게시돼도 안 깨진다
+  ok(draw(viewModel({ ...BASE, school: { ...mySchool, rank: 1, total_sec: 0, above: null } }, 'S200', NOW)).textContent.includes('1위'), '옛 서버 모양(1위 · 0초)도 안 깨진다');
+  // 위 학교에 시간이 있어도 내 학교가 0초면 순위가 없다
+  const y = draw(viewModel({ ...BASE, school: { ...mySchool, rank: null, total_sec: 0 } }, 'S200', NOW)).textContent.split('순위가 없어요')[0];
+  ok(!/\d위|지금 1위/.test(y.split('부산예고')[1] ?? ''), '0초 학교: 카드에 순위 글자 없음');
+  // 순위로 읽을 수 없는 값은 모두 빈 순위다 — 0위는 없다
+  for (const bad of [undefined, 0, '', 'x', -1, NaN]) eq(viewModel({ ...BASE, school: { ...mySchool, rank: bad } }, 'S200', NOW).school.rank, null, `순위가 아닌 값(${String(bad)})은 null`);
+  eq(viewModel({ ...BASE, school: { ...mySchool, rank: '3' } }, 'S200', NOW).school.rank, 3, '숫자 글자는 숫자로');
+  // 결과 발표 뒤에는 '아직'이라고 하지 않는다
+  const fin = draw(viewModel({ ...BASE, school: zeroSchool, results_published: true, is_final: true, leagues: { secondary: zero, university } }, 'S200', Date.parse('2027-02-02T00:00:00Z'))).textContent;
+  ok(fin.includes('순위가 없어요.') && !fin.includes('아직') && !/\d+위/.test(fin), '발표 뒤 빈 순위: 아직 없이 "순위가 없어요."');
+}
+
 // ── 시작 전 · 끝난 뒤(결과 발표 전) · 발표 뒤 — 앱과 같이 live·발표 뒤에만 순위 ──
 {
   const BEFORE = Date.parse('2026-12-30T00:00:00Z'); // KST 12/30 → 시작까지 2일
