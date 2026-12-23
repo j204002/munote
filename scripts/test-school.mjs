@@ -275,7 +275,7 @@ for (const [name, h] of [['school/index.html', page], ['school/rules/index.html'
   ok(/<meta name="robots" content="noindex, nofollow"/.test(h), `${name}: noindex`);
   ok(/<html lang="ko">/.test(h), `${name}: 한국어`);
 }
-ok(/<meta property="og:image" content="https:\/\/oneumart\.com\/munote\/img\/school-battle-og\.png"/.test(page), 'og:image는 https 절대 주소');
+ok(/<meta property="og:image" content="https:\/\/oneumart\.com\/munote\/img\/school-battle-og-v2\.png"/.test(page), 'og:image는 https 절대 주소');
 ok(/<meta property="og:title" content="우리 학교 연습 순위는\?"/.test(page), 'og:title');
 ok(/<meta property="og:description" content="MU:note 제1회 학교대항전"/.test(page), 'og:description')
 ok(page.includes('<title>MU:note 제1회 학교대항전</title>') && page.includes('<meta name="description" content="MU:note 제1회 학교대항전"'), '공유 페이지 title·description 제1회')
@@ -432,7 +432,7 @@ if (!NO_APP && existsSync(koPath)) {
 }
 
 // ── 링크 그림 ──
-const png = readFileSync(abs('../img/school-battle-og.png'));
+const png = readFileSync(abs('../img/school-battle-og-v2.png'));
 eq(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'PNG 서명');
 eq([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], '1200×630');
 
@@ -444,7 +444,7 @@ else {
   const { scanArchiveForName, verdict } = await import(pathToFileURL(scanPath).href);
   const dir = mkdtempSync(join(tmpdir(), 'school-scan-'));
   try {
-    const files = ['school/index.html', 'school/school.js', 'school/scenes.js', 'school/school.css', ...readdirSync(abs('../school/img')).map((f) => `school/img/${f}`), 'school/rules/index.html', 'img/school-battle-og.png', 'scripts/test-school.mjs'];
+    const files = ['school/index.html', 'school/school.js', 'school/scenes.js', 'school/school.css', ...readdirSync(abs('../school/img')).map((f) => `school/img/${f}`), 'school/rules/index.html', 'img/school-battle-og.png', 'img/school-battle-og-v2.png', 'scripts/test-school.mjs'];
     const names = files.map((f, i) => { const to = join(dir, `${i}-${f.split('/').pop()}`); copyFileSync(abs('../' + f), to); return `${i}-${f.split('/').pop()}`; });
     const zip = join(dir, 'new-files.zip');
     execFileSync('zip', ['-q', zip, ...names], { cwd: dir });
