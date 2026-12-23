@@ -11,6 +11,8 @@ const LEAGUE_NAME = { secondary: '중·고등학교', university: '대학교' };
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const str = (v) => (typeof v === 'string' ? v : '');
+// 순위는 비어 올 수 있다(연습 시간이 0인 학교 — 서버 0112). num()은 null을 0으로 읽어 "0위"가 된다
+const rankOf = (v) => { const r = num(v); return Number.isInteger(r) && r >= 1 ? r : null; };
 const ms = (v) => { const t = Date.parse(v); return Number.isFinite(t) ? t : null; };
 
 // 앱 lib/schoolBattle.ts formatHours와 같은 규칙: 0.1시간 단위로 반올림, 딱 떨어지면 소수점 없이.
@@ -57,7 +59,7 @@ export async function fetchPublic(code, fetchImpl = globalThis.fetch, timeoutMs 
 // 학교 한 줄 — 허용 목록 필드만
 function rowOf(r, mineCode) {
   return {
-    rank: num(r?.rank),
+    rank: rankOf(r?.rank),
     short_name: str(r?.short_name) || str(r?.name),
     total_sec: num(r?.total_sec),
     members: num(r?.members),
@@ -75,7 +77,7 @@ export function viewModel(data, code, nowMs) {
   const school = s && typeof s === 'object' ? {
     short_name: str(s.short_name) || str(s.name),
     league: s.league === 'university' ? 'university' : 'secondary',
-    rank: num(s.rank),
+    rank: rankOf(s.rank),
     total_sec: num(s.total_sec),
     members: num(s.members),
     above: s.above && typeof s.above === 'object'
@@ -124,10 +126,11 @@ function schoolCard(doc, vm) {
   const card = el(doc, 'section', 'card');
   card.append(el(doc, 'p', 'muted', LEAGUE_NAME[s.league]), el(doc, 'h2', null, s.short_name));
   if (showsRanks(vm)) {
+    if (s.rank != null) card.append(el(doc, 'p', 'big', `${s.rank}위`));
     card.append(
-      el(doc, 'p', 'big', `${s.rank}위`),
       el(doc, 'p', null, `합계 ${formatHours(s.total_sec)}시간 · ${s.members}명`),
-      el(doc, 'p', 'muted', s.above ? `${s.above.rank}위 ${s.above.short_name}까지 ${formatHours(s.above.gap_sec)}시간` : '지금 1위예요'),
+      el(doc, 'p', 'muted', s.rank == null ? (vm.phase === 'live' ? '아직 순위가 없어요.' : '순위가 없어요.')
+        : s.above ? `${s.above.rank}위 ${s.above.short_name}까지 ${formatHours(s.above.gap_sec)}시간` : '지금 1위예요'),
     );
     if (vm.computedAt != null) card.append(el(doc, 'p', 'muted small', `${formatKst(vm.computedAt)} 계산`));
   } else {
@@ -152,7 +155,7 @@ function board(doc, title, rows) {
   for (const r of rows) {
     const li = el(doc, 'li', r.mine ? 'row mine' : 'row');
     li.append(
-      el(doc, 'span', 'rank', `${r.rank}위`),
+      el(doc, 'span', 'rank', r.rank == null ? '-' : `${r.rank}위`),
       el(doc, 'span', 'name', r.short_name),
       el(doc, 'span', 'sum', `${formatHours(r.total_sec)}시간 · ${r.members}명`),
     );
