@@ -1,6 +1,6 @@
 // 학교대항전 웹 공유 페이지 · 공식 규칙 · 링크 그림 검사 — node scripts/test-school.mjs
 // 그리기 함수(school/school.js)를 브라우저 없이 부른다. 가짜 문서(FakeDoc)로 글이 어떻게 놓이는지 본다.
-import { readFileSync, existsSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -285,8 +285,9 @@ ok(/<script type="module" src="school\.js"><\/script>/.test(page), 'school.js를
 ok(!read('../sitemap.xml').includes('/munote/school'), 'sitemap에 없음');
 ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js), 'school.js에 innerHTML류 없음');
 ok(!/eval\(|new Function/.test(js), 'school.js에 eval 없음');
-ok(/#fafafa/.test(page) && /#111/.test(page) && /#8e8e8e/.test(page), '흑백 세 색');
-ok(!/#[0-9a-fA-F]{3,6}/.test(page.replace(/#(fafafa|111|8e8e8e|fff|ffffff|e5e5e5|ebebeb)\b/gi, '')), 'school/index.html: 흑백 밖 색 없음');
+// 2026-12-23 대표님 "특별한 이벤트니까 이것만 형형색색인거야. 이건 예외인거지" — 공유 페이지만 색이 있고 규칙 페이지는 흑백 그대로
+ok(!/style>|#[0-9a-fA-F]{3,6}\b/.test(page), 'school/index.html: 색은 school.css 한 곳에만');
+ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(read('../school/scenes.js')), 'scenes.js에 innerHTML류·eval 없음');
 ok(!/#[0-9a-fA-F]{3,6}/.test(rules.replace(/#(fafafa|111|8e8e8e|fff|ffffff|e5e5e5|ebebeb|privacy)\b/gi, '')), '규칙 페이지: 흑백 밖 색 없음');
 
 // ── 공식 규칙: 설계 §8.2 순서 ──
@@ -443,7 +444,7 @@ else {
   const { scanArchiveForName, verdict } = await import(pathToFileURL(scanPath).href);
   const dir = mkdtempSync(join(tmpdir(), 'school-scan-'));
   try {
-    const files = ['school/index.html', 'school/school.js', 'school/rules/index.html', 'img/school-battle-og.png', 'scripts/test-school.mjs'];
+    const files = ['school/index.html', 'school/school.js', 'school/scenes.js', 'school/school.css', ...readdirSync(abs('../school/img')).map((f) => `school/img/${f}`), 'school/rules/index.html', 'img/school-battle-og.png', 'scripts/test-school.mjs'];
     const names = files.map((f, i) => { const to = join(dir, `${i}-${f.split('/').pop()}`); copyFileSync(abs('../' + f), to); return `${i}-${f.split('/').pop()}`; });
     const zip = join(dir, 'new-files.zip');
     execFileSync('zip', ['-q', zip, ...names], { cwd: dir });
@@ -476,5 +477,52 @@ else {
   }
 }
 
+
+// ── 새 디자인(2026-12-23 확정 — 무쵸 + 움직임 + 형형색색 · design-mockups/school-battle/08-mucho-colors) ──
+{
+  const sceneOf = (root) => root.all().map((e) => /(?:^| )scene-(\w+)/.exec(e.className)?.[1]).filter(Boolean);
+  const BEFORE = Date.parse('2026-12-30T00:00:00Z');
+  const AFTER = Date.parse('2027-02-02T00:00:00Z');
+  const withSchool = { ...BASE, school: mySchool };
+  const roots = {
+    before: draw(viewModel(withSchool, 'S200', BEFORE)),
+    live: draw(vSchool),
+    board: rBoard,
+    tally: draw(viewModel(withSchool, 'S200', AFTER)),
+    done: draw(viewModel({ ...withSchool, results_published: true }, 'S200', AFTER)),
+    off: rOff,
+    error: draw({ state: 'error' }),
+  };
+  eq(Object.fromEntries(Object.entries(roots).map(([k, r]) => [k, sceneOf(r)])),
+    { before: ['yard'], live: ['party'], board: ['party'], tally: ['nap'], done: ['party'], off: ['party'], error: ['party'] }, '화면마다 맨 위 그림 하나');
+  for (const [k, r] of Object.entries(roots)) {
+    const inHidden = new Set(r.all().filter((e) => e.attrs['aria-hidden'] === 'true').flatMap((e) => e.all()));
+    const imgs = r.all().filter((e) => e.tag === 'img');
+    ok(imgs.length > 0 && imgs.every((e) => e.attrs.alt === '' && inHidden.has(e)), `${k}: 그림은 읽어 주기에서 뺀다`);
+    ok(imgs.every((e) => /^img\/[a-z0-9-]+\.png$/.test(e.attrs.src) && existsSync(abs(`../school/${e.attrs.src}`))), `${k}: 그림 파일이 다 있다`);
+    ok(r.all().every((e) => !e.attrs.style || /^[-a-z0-9:;.()* +,%]+$/i.test(e.attrs.style)), `${k}: style에는 자리 숫자만(서버 글 없음)`);
+  }
+  // 달리기: 위 다섯은 달리는 줄, 여섯째부터는 한 줄 글 · 내 학교는 어디에 있든 표시
+  const ten = Array.from({ length: 10 }, (_, i) => row(i + 1, `학교${i + 1}`, (10 - i) * 36000, 5));
+  const lanesOf = (r) => r.all().filter((e) => e.tag === 'li' && /(^| )lane( |$)/.test(e.className));
+  const rowsOf10 = (r) => r.all().filter((e) => e.tag === 'li' && /(^| )row( |$)/.test(e.className));
+  const mine8 = draw(viewModel({ ...BASE, school: { ...mySchool, code: 'S800', rank: 8 }, leagues: { secondary: ten } }, 'S800', NOW));
+  eq([lanesOf(mine8).length, rowsOf10(mine8).length], [5, 5], '위 5곳은 달리고 6~10위는 줄글');
+  eq([...lanesOf(mine8), ...rowsOf10(mine8)].filter((e) => /(^| )mine( |$)/.test(e.className)).map((e) => e.textContent.includes('학교8')), [true], '내 학교 한 줄만 표시');
+  // 달린 거리: 1위가 가장 멀고 0시간은 출발선
+  const dist = (r) => lanesOf(r).map((li) => Number(/--s:([\d.]+)/.exec(li.all().map((e) => e.attrs.style ?? '').join(';'))[1]));
+  eq(dist(mine8), [1, 0.9, 0.8, 0.7, 0.6], '달린 거리 = 1위 시간에 견준 몫');
+  const zeros = ten.map((r) => ({ ...r, rank: null, total_sec: 0 }));
+  const z = draw(viewModel({ ...BASE, leagues: { secondary: zeros } }, null, NOW));
+  eq(dist(z), [0, 0, 0, 0, 0], '모두 0시간: 출발선(NaN 없음)');
+  ok(z.all().some((e) => /(^| )start( |$)/.test(e.className)), '모두 0시간: 차례로 폴짝');
+  // 정적 파일
+  const html = read('../school/index.html');
+  const css = read('../school/school.css');
+  ok(html.includes('href="school.css"') && html.includes('불러오는 중'), '페이지가 school.css를 쓴다 · 불러오는 중 글');
+  ok(/@media \(prefers-reduced-motion: reduce\)[^}]*\{[^}]*animation: none !important/.test(css), '동작 줄이기: 움직임을 멈춘다');
+  ok(!/(left|top|width|height|margin)[^;{}]*\}\s*(to|\d+%)/.test(css.split('@keyframes').slice(1).join('')), '움직임은 transform·opacity만');
+  for (const src of [...`${html}${css}`.matchAll(/(?:src="|url\()(img\/[^")]+)/g)].map((m) => m[1])) ok(existsSync(abs(`../school/${src}`)), `${src} 있다`);
+}
 
 console.log(`school: ${n}개 통과`);

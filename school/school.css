@@ -1,0 +1,121 @@
+/* 학교대항전 웹 — 이 이벤트만 형형색색(앱 components/schoolBattle/battleColors.ts와 같은 색 · 대표님 2026-12-23 확정).
+   움직이는 것은 transform·opacity뿐이고, 기본 모습 = 움직임이 끝난 모습이라 동작 줄이기에서도 그대로 보인다. */
+:root {
+  --u: calc(min(100vw, 480px) / 360); /* 시안 1칸 */
+  --sky1: #8FD6FF; --sky2: #DDF4FF; --page: #FFFBF1; --ink: #1F2A4D; --sub: #4A5578; --faint: #5F6A8C; --line: #F0E6CF;
+  --main: #D42E56; --accent: #E0335B; --rail: #FFEFC2; --prize: #FFE07A; --dash: rgba(31, 42, 77, 0.35);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { min-height: 100vh; background: var(--page); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 480px; min-height: 100vh; margin: 0 auto; padding-bottom: 48px; overflow: hidden; background: var(--page); }
+@media (min-width: 520px) { body { background: var(--sky2); } }
+h1 { margin-top: 4px; font-size: 19px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.35; }
+h2 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── 그림 ── */
+.abs { position: absolute; }
+.scene { position: relative; display: flow-root; }
+.scene-yard, .scene-nap { background: linear-gradient(var(--sky1) 0%, var(--sky1) 40%, var(--sky2) 100%); }
+.scene-party::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 180px; background: linear-gradient(var(--sky1), var(--page)); }
+.head { position: relative; padding: 20px 20px 0; }
+.head .brand { font-size: 13px; font-weight: 700; }
+.sky { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.sun { position: absolute; animation: spin 40s linear infinite; }
+.cloud { position: absolute; animation: drift 4s ease-in-out var(--d, 0s) infinite alternate; }
+.picture { position: relative; margin-top: 26px; overflow: hidden; }
+.yard { height: calc(224 * var(--u)); }
+.nap { height: calc(260 * var(--u)); margin-top: 14px; }
+.ground { position: absolute; left: 0; right: 0; bottom: -1px; height: calc(58 * var(--u) + 1px); background: url(img/ground.png) center / 100% 100% no-repeat; }
+.strings { position: relative; height: calc(44 * var(--u)); margin-top: 8px; }
+.strings:first-child { margin-top: 40px; } /* 짧은 화면 — 머리글이 없다 */
+.bunting { transform-origin: 50% 0; animation: hang 2s ease-in-out infinite alternate; }
+.flag { transform-origin: 0 50%; animation: flutter 0.8s ease-in-out infinite alternate; }
+.hand { position: absolute; border-radius: 2px; background: var(--accent); transform-origin: 0 50%; transform: rotate(-90deg); animation: clock 8s linear infinite; }
+.hop { position: absolute; animation: hop 1s linear var(--d, 0s) infinite; }
+.hop img, .still, .breathe { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
+.sway { animation: sway 1s ease-in-out var(--d, 0s) infinite alternate; }
+.breathe { animation: breathe 2s ease-in-out infinite alternate; }
+.flip { transform: scaleX(-1); }
+.note { position: absolute; opacity: 0; background: var(--c); -webkit-mask: url(img/note.png) center / contain no-repeat; mask: url(img/note.png) center / contain no-repeat; animation: rise 2.667s linear var(--d, 0s) infinite; }
+.zz { position: absolute; opacity: 0; font-size: 14px; font-weight: 800; line-height: 16px; color: #8E5CE6; animation: snore 4s linear var(--d, 0s) infinite; }
+.lone { position: relative; height: calc(84 * var(--u)); margin-top: 40px; }
+.c1 { --c: #FF5A5F; } .c2 { --c: #FF9F1C; } .c3 { --c: #23A768; } .c4 { --c: #2D8FE0; } .c5 { --c: #8E5CE6; } .c6 { --c: #FF5FA2; }
+
+/* ── 글 ── */
+.body { position: relative; padding: 14px 20px 0; }
+.card { padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.card .league { font-size: 12px; color: var(--sub); }
+.card .school { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 0; }
+.card .big { font-size: 36px; font-weight: 800; line-height: 44px; margin-top: 4px; color: var(--main); }
+.card .meta { font-size: 14px; line-height: 1.5; color: var(--sub); margin-top: 3px; }
+.hold { font-size: 15px; line-height: 23px; color: var(--sub); text-align: center; margin: 14px 0; }
+.time { font-size: 13px; color: var(--faint); margin-top: 8px; }
+.board { margin-top: 18px; }
+.race { position: relative; }
+.rows { list-style: none; }
+
+/* 달리기 — 글 칸 134, 나머지가 달리는 칸 */
+.lane { --track: calc(360 * var(--u) - 174px); display: flex; min-height: 66px; margin-bottom: 6px; border-radius: 14px; overflow: hidden; }
+.l1 { background: #FF9E8F; } .l2 { background: #FFCF5C; } .l3 { background: #8FDC8C; } .l4 { background: #7ECBF6; } .l5 { background: #C6ADF8; }
+.lane.mine { background: #fff; box-shadow: inset 0 0 0 3px var(--ink); }
+.who { flex: none; width: 134px; display: flex; align-items: center; gap: 7px; padding: 8px 0 8px 9px; }
+.lane .rank { flex: none; min-width: 25px; height: 25px; border-radius: 50%; background: rgba(255, 255, 255, 0.72); font-size: 14px; font-weight: 800; line-height: 25px; text-align: center; }
+.lane.mine .rank { background: var(--prize); }
+.lane.m1 .rank { background: #FFD23F; } .lane.m2 .rank { background: #DDE3EC; } .lane.m3 .rank { background: #E9A66B; }
+.lane.m1 .rank, .lane.m2 .rank, .lane.m3 .rank { box-shadow: 0 0 0 2px var(--ink); }
+.names { flex: 1; min-width: 0; }
+.lane .name { display: block; font-size: 14px; font-weight: 600; line-height: 17px; }
+.lane .sum { display: block; font-size: 12px; line-height: 15px; margin-top: 2px; }
+.lane.mine .name { font-weight: 800; }
+.track { position: relative; flex: 1; overflow: hidden; }
+.dashes { position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: repeating-linear-gradient(90deg, var(--dash) 0 8px, transparent 8px 14px); }
+.runner { --x: calc(2px + var(--s) * (var(--track) - 80px)); position: absolute; left: 0; bottom: 0; width: 40px; height: 64px; transform: translateX(var(--x)); animation: run var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--a) backwards; }
+.runner .foot { position: absolute; left: 2px; bottom: 1px; width: 34px; height: 10px; }
+.runner .hop { left: 3px; bottom: 6px; width: 30px; height: 50px; animation: hop 1s linear var(--d, 0s) infinite, step 0.4s linear var(--a) 7; }
+.dust { position: absolute; left: -4px; top: 48px; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0; animation: puff 0.5s linear var(--a) 5; }
+.dust.two { animation-delay: calc(var(--a) + 0.25s); }
+.lane.mine .dust { background: #FF9F1C; }
+.start .runner { animation: none; }
+.start .runner .hop { animation: jump 2s linear calc(var(--i) * 0.2s) infinite; }
+.start .dust { animation: none; }
+.finish .lane.m1 .hop { animation: cheer 0.8s linear infinite, step 0.4s linear var(--a) 7; }
+.paper { position: absolute; top: 0; width: 6px; height: 9px; border-radius: 2px; background: var(--c); opacity: 0; animation: fall 2.667s linear var(--d, 0s) infinite; }
+.goal { position: absolute; right: 4px; top: 12px; width: 30px; height: 44px; }
+.goal .pole { position: absolute; left: 0; top: 0; width: 3px; height: 40px; border-radius: 2px; background: var(--ink); }
+.goal .flag { position: absolute; left: 3px; top: 1px; width: 22px; height: 15px; }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 9px 12px; border-radius: 12px; font-size: 14px; }
+.row .rank { min-width: 20px; font-weight: 600; color: var(--sub); }
+.row .name { flex: 1 1 7em; font-weight: 500; }
+.row .sum { font-size: 12.5px; color: var(--sub); }
+.row.mine { background: var(--rail); }
+.row.mine .name { font-weight: 800; }
+
+.cta { margin-top: 16px; text-align: center; }
+.btn { display: block; padding: 16px 20px; border-radius: 999px; background: var(--main); color: #fff; text-decoration: none; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; transition: transform 0.15s; }
+.btn:active { transform: scale(0.98); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.small { font-size: 12.5px; line-height: 19px; color: var(--faint); margin-top: 10px; text-wrap: balance; }
+.cta .small + .small { margin-top: 2px; }
+.notice { padding: 24px 20px 20px; text-align: center; font-size: 15px; line-height: 23px; color: var(--sub); }
+.foot-note { padding: 10px 20px 0; text-align: center; font-size: 12.5px; line-height: 19px; color: var(--faint); text-wrap: balance; }
+.foot-note a { color: inherit; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes clock { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+@keyframes hang { from { transform: scaleY(0.965) rotate(-0.5deg); } to { transform: scaleY(1.035) rotate(0.5deg); } }
+@keyframes flutter { from { transform: scaleX(0.8) rotate(-4deg); } to { transform: scaleX(1) rotate(4deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); animation-timing-function: ease-out; } 50% { transform: translateY(-5px); animation-timing-function: ease-in; } }
+@keyframes cheer { 0%, 100% { transform: translateY(0); animation-timing-function: ease-out; } 50% { transform: translateY(-6px); animation-timing-function: ease-in; } }
+@keyframes step { 0%, 100% { transform: translateY(0) rotate(5deg); animation-timing-function: ease-out; } 50% { transform: translateY(-5px) rotate(7deg); animation-timing-function: ease-in; } }
+@keyframes jump { 0%, 22%, 100% { transform: translateY(0); animation-timing-function: ease-out; } 11% { transform: translateY(-6px); animation-timing-function: ease-in; } }
+@keyframes sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+@keyframes breathe { from { transform: scaleY(0.965); } to { transform: scaleY(1.035); } }
+@keyframes rise { 0% { opacity: 0; transform: translate(var(--dx), 0) rotate(-8deg); } 20% { opacity: 0.9; } 55% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--dx), -58px) rotate(8deg); } }
+@keyframes snore { 0% { opacity: 0; transform: translate(0, 0) scale(0.7); } 20% { opacity: 0.8; } 60% { opacity: 0.6; } 100% { opacity: 0; transform: translate(14px, -34px) scale(1.2); } }
+@keyframes run { from { transform: translateX(0); } }
+@keyframes puff { from { opacity: 0.8; transform: scale(0.5); } to { opacity: 0; transform: translate(-18px, -7px) scale(1.5); } }
+@keyframes fall { 0% { opacity: 0; transform: translateY(0) rotate(0deg); } 12% { opacity: 0.95; } 75% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(64px) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
