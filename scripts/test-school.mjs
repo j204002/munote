@@ -281,7 +281,7 @@ ok(/<meta property="og:description" content="MU:note 제1회 학교대항전"/.t
 ok(page.includes('<title>MU:note 제1회 학교대항전</title>') && page.includes('<meta name="description" content="MU:note 제1회 학교대항전"'), '공유 페이지 title·description 제1회')
 ok(rules.includes('<title>MU:note 제1회 학교대항전 공식 규칙</title>') && rules.includes('<h1>MU:note 제1회 학교대항전 공식 규칙</h1>'), '규칙 title·h1 제1회')
 ok(!js.includes('1월 학교대항전') && !page.includes('1월 학교대항전') && !rules.includes('1월 학교대항전'), '1월 학교대항전 이름이 남지 않았다');
-ok(/<script type="module" src="school\.js"><\/script>/.test(page), 'school.js를 module로');
+ok(/<script type="module" src="school\.js\?v=\d+"><\/script>/.test(page), 'school.js를 module로');
 ok(!read('../sitemap.xml').includes('/munote/school'), 'sitemap에 없음');
 ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js), 'school.js에 innerHTML류 없음');
 ok(!/eval\(|new Function/.test(js), 'school.js에 eval 없음');
@@ -519,7 +519,13 @@ else {
   // 정적 파일
   const html = read('../school/index.html');
   const css = read('../school/school.css');
-  ok(html.includes('href="school.css"') && html.includes('불러오는 중'), '페이지가 school.css를 쓴다 · 불러오는 중 글');
+  ok(/href="school\.css\?v=\d+"/.test(html) && html.includes('불러오는 중'), '페이지가 school.css를 쓴다 · 불러오는 중 글');
+  // 사이트가 파일을 10분 보관한다 — 셋 중 하나를 고치면 셋의 ?v= 숫자를 같이 올려야 옛 파일과 섞이지 않는다
+  const versions = [/school\.css\?v=(\d+)/.exec(html)?.[1], /school\.js\?v=(\d+)/.exec(html)?.[1], /scenes\.js\?v=(\d+)/.exec(js)?.[1]];
+  ok(versions[0] && versions.every((v) => v === versions[0]), 'css · js · scenes의 ?v= 숫자가 같다');
+  // 깃발 줄 바탕(위치 잡힌 그림)이 글을 덮지 않게 — 불러오는 중 · JavaScript 안내 · 공식 규칙 링크
+  for (const c of ['notice', 'foot-note']) ok(new RegExp(`\\.${c} \\{[^}]*position: relative`).test(css), `.${c}: 하늘 그림 위에 보인다`);
+  ok(/overflow-wrap: break-word; overflow-wrap: anywhere/.test(css), '긴 학교 이름: iOS 15.3 이하에서도 줄이 바뀐다');
   ok(/@media \(prefers-reduced-motion: reduce\)[^}]*\{[^}]*animation: none !important/.test(css), '동작 줄이기: 움직임을 멈춘다');
   ok(!/(left|top|width|height|margin)[^;{}]*\}\s*(to|\d+%)/.test(css.split('@keyframes').slice(1).join('')), '움직임은 transform·opacity만');
   for (const src of [...`${html}${css}`.matchAll(/(?:src="|url\()(img\/[^")]+)/g)].map((m) => m[1])) ok(existsSync(abs(`../school/${src}`)), `${src} 있다`);

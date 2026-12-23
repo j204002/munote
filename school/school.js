@@ -3,7 +3,7 @@
 // 서버 글은 textContent로만 쓴다(HTML로 해석하지 않는다). 검사: node scripts/test-school.mjs
 // 그림·움직임은 scenes.js + school.css(2026-12-23 확정 디자인 — 이 이벤트만 형형색색).
 // 아래 두 값은 앱이 싣는 공개 값(EXPO_PUBLIC_SUPABASE_URL · EXPO_PUBLIC_SUPABASE_ANON_KEY)과 같다 — 비밀이 아니다.
-import { goal, lone, scene, track } from './scenes.js';
+import { goal, lone, scene, track } from './scenes.js?v=2'; // 숫자는 index.html의 둘과 같이 올린다(사이트가 10분 보관)
 
 export const SUPABASE_URL = 'https://etffostlbheklwdlzdrj.supabase.co';
 export const ANON_KEY = 'sb_publishable_3NuVMUezE_jpLoRitgqL1w_sLV9LWS5';

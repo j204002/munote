@@ -6,7 +6,7 @@
   --main: #D42E56; --accent: #E0335B; --rail: #FFEFC2; --prize: #FFE07A; --dash: rgba(31, 42, 77, 0.35);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { min-height: 100vh; background: var(--page); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+body { min-height: 100vh; background: var(--page); color: var(--ink); word-break: keep-all; overflow-wrap: break-word; overflow-wrap: anywhere;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; -webkit-font-smoothing: antialiased; }
 main { max-width: 480px; min-height: 100vh; margin: 0 auto; padding-bottom: 48px; overflow: hidden; background: var(--page); }
 @media (min-width: 520px) { body { background: var(--sky2); } }
@@ -98,8 +98,8 @@ h2 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .small { font-size: 12.5px; line-height: 19px; color: var(--faint); margin-top: 10px; text-wrap: balance; }
 .cta .small + .small { margin-top: 2px; }
-.notice { padding: 24px 20px 20px; text-align: center; font-size: 15px; line-height: 23px; color: var(--sub); }
-.foot-note { padding: 10px 20px 0; text-align: center; font-size: 12.5px; line-height: 19px; color: var(--faint); text-wrap: balance; }
+.notice { position: relative; padding: 24px 20px 20px; text-align: center; font-size: 15px; line-height: 23px; color: var(--sub); }
+.foot-note { position: relative; padding: 10px 20px 0; text-align: center; font-size: 12.5px; line-height: 19px; color: var(--faint); text-wrap: balance; }
 .foot-note a { color: inherit; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
