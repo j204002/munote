@@ -9,7 +9,7 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://oneumart.com/munote/index-de.html" />
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://oneumart.com/munote/index-en.html</loc>
@@ -19,7 +19,7 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://oneumart.com/munote/index-de.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://oneumart.com/munote/index-es.html</loc>
@@ -29,7 +29,7 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://oneumart.com/munote/index-de.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url>
     <loc>https://oneumart.com/munote/index-de.html</loc>
@@ -39,7 +39,7 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://oneumart.com/munote/index-de.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-24</lastmod>
   </url>
   <url><loc>https://oneumart.com/munote/terms.html</loc><priority>0.3</priority></url>
   <url><loc>https://oneumart.com/munote/privacy.html</loc><priority>0.3</priority></url>
@@ -89,6 +89,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
+  <url><loc>https://oneumart.com/munote/partners/</loc><lastmod>2026-12-24</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 <!-- guides:start -->
   <url><loc>https://oneumart.com/munote/guides/</loc><lastmod>2026-11-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oneumart.com/munote/about/</loc><lastmod>2026-11-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

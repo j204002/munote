@@ -34,6 +34,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "MU:note",
+  "alternateName": "무노트",
   "operatingSystem": "iOS, Android",
   "applicationCategory": "EducationalApplication",
   "description": "내 악기소리만 자동으로 세는 연습 기록 앱. 연습을 시작하면 실제로 연주한 시간만 알아서 쌓입니다. 소리는 저장하지 않습니다.",
@@ -68,7 +69,8 @@
     "https://apps.apple.com/app/id6800597794",
     "https://play.google.com/store/apps/details?id=com.musu.munote",
     "https://www.producthunt.com/products/mu-note",
-    "https://www.saashub.com/mu-note"
+    "https://www.saashub.com/mu-note",
+    "https://disquiet.io/products/mu-note"
   ],
   "featureList": [
     "실제로 연주한 시간만 자동으로 기록",
@@ -118,7 +120,7 @@
       "name": "어떤 악기를 지원하나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "피아노, 현악기, 관악기, 성악, 기타(클래식·통기타)를 지원합니다. 악기마다 판단 기준이 달라서, 설정에서 고른 악기에 맞춰 인식합니다."
+        "text": "피아노, 바이올린·비올라·첼로 같은 현악기, 플룻·클라리넷·트럼펫 같은 관악기, 성악, 기타(클래식·통기타)를 지원합니다. 악기마다 판단 기준이 달라서, 설정에서 고른 악기에 맞춰 인식합니다."
       }
     },
     {
@@ -127,6 +129,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "연습 타이머는 시작부터 끝까지, 악보를 넘기거나 쉬는 동안에도 계속 돕니다. MU:note는 시작 버튼을 한 번 누르면 실제로 연주하는 시간만 셉니다. 15초가 넘는 침묵은 빼고 셉니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "연습일지나 연습노트 대신 쓸 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 실제로 연주한 시간은 저절로 쌓이고, 연습이 끝나면 곡과 연습 유형을 고르고 짧은 메모를 남길 수 있습니다. 지난 연습은 달력에서 날짜별로 볼 수 있습니다."
       }
     },
     {
@@ -150,7 +160,7 @@
       "name": "가입해야 하나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "아니요. 가입하지 않아도 기록과 달력을 모두 쓸 수 있습니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다."
+        "text": "아니요. 가입하지 않아도 기록과 달력을 쓸 수 있습니다. 이전 달의 상세 기록과 MU:note의 한마디는 가입하면 열립니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다."
       }
     },
     {
@@ -569,7 +579,7 @@
 <header class="hero wrap demo" id="top">
   <img class="logo reveal" src="img/logo-horizontal.png" alt="MU:note 로고" />
   <h1 class="tagline reveal d1">내 악기소리만<br />자동으로 세는 연습 기록</h1>
-  <p class="sub reveal d2">MU:note는 설정한 내 악기 소리를 듣고, 실제로 연주한 시간만 자동으로 기록하는 아이폰·안드로이드 앱입니다.</p>
+  <p class="sub reveal d2">MU:note(무노트)는 설정한 내 악기 소리를 듣고, 실제로 연주한 시간만 자동으로 기록하는 아이폰·안드로이드 앱입니다.</p>
   <div class="store-row reveal d3">
     <a class="btn-store" href="https://apps.apple.com/app/id6800597794">
       <svg viewBox="0 0 384 512" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
@@ -597,7 +607,7 @@
     <p class="lead reveal d1">
       MU:note는 소리를 듣고 실제로 연주한 시간만 골라 기록합니다.<br />
       시작 버튼을 누르고 연습하면, 나머지는 앱이 합니다.<br /><br />
-      <strong>음악을 전공하거나 입시를 준비하며 매일 연습실에 가는 사람을 위해 만들었습니다.</strong>
+      <strong>음악을 전공하거나 음대·예고 입시, 콩쿠르를 준비하며 매일 연습실에 가는 사람을 위해 만들었습니다.</strong>
     </p>
   </div>
 </section>
@@ -622,7 +632,7 @@
       <div class="step reveal d2">
         <div class="num">3</div>
         <h3>기록이 남습니다</h3>
-        <p>실제로 연주한 시간과 집중도가 달력에 쌓입니다. 화면을 잠가도 잠금화면에 타이머와 감지 상태가 보입니다. 20분 이상 연습한 날에는 두 문장의 분석이 도착합니다.</p>
+        <p>실제로 연주한 시간과 집중도가 달력에 쌓입니다. 화면을 잠가도 잠금화면에 타이머와 감지 상태가 보입니다. 가입하면 20분이 넘는 연습 뒤에 두 문장의 한마디도 받을 수 있습니다.</p>
       </div>
     </div>
   </div>
@@ -653,7 +663,7 @@
         <span class="fnum">01</span>
         <div>
           <h3>연주한 시간만 남습니다</h3>
-          <p>설정한 내 악기 소리만 인식합니다. 악보를 넘기고, 물을 마시고, 잠깐 쉬는 시간은 빼고 셉니다. 15초가 넘는 침묵은 연습 시간에서 제외됩니다. 피아노, 현악기, 관악기, 성악, 기타(클래식·통기타)를 지원합니다.</p>
+          <p>설정한 내 악기 소리만 인식합니다. 악보를 넘기고, 물을 마시고, 잠깐 쉬는 시간은 빼고 셉니다. 15초가 넘는 침묵은 연습 시간에서 제외됩니다. 피아노, 바이올린·비올라·첼로 같은 현악기, 플룻·클라리넷·트럼펫 같은 관악기, 성악, 기타(클래식·통기타)를 지원합니다.</p>
         </div>
       </div>
 <div class="feature reveal d1">
@@ -667,21 +677,21 @@
         <span class="fnum">03</span>
         <div>
           <h3>오늘 무엇을 했는지 남깁니다</h3>
-          <p>연습이 끝나면 곡과 연습 유형을 고르고 짧게 메모할 수 있습니다. 달력에서 지난 연습을 날짜별로 볼 수 있고, 하루 합계와 집중도가 함께 보입니다.</p>
+          <p>연습이 끝나면 곡과 연습 유형을 고르고 짧게 메모할 수 있습니다. 손으로 쓰던 연습일지와 연습노트를 대신할 수 있습니다. 달력에서 지난 연습을 날짜별로 볼 수 있고, 하루 합계와 집중도가 함께 보입니다.</p>
         </div>
       </div>
 <div class="feature reveal d1">
         <span class="fnum">04</span>
         <div>
           <h3>MU:note의 한마디</h3>
-          <p>20분 이상 연습한 날에는 지금까지의 기록을 분석한 두 문장을 받습니다. 연습 시간과 집중도 같은 숫자만 사용합니다. 직접 쓰신 메모와 곡 이름은 전송되지 않습니다.</p>
+          <p>한 번의 연습이 20분을 넘으면, 기록을 담은 두 문장의 한마디가 도착합니다. 구독하면 그런 연습마다 받고, 가입만 했다면 한 달에 정해진 횟수까지 받습니다. 연습 시간·집중도 같은 수치와 연습 유형만 사용하고, 직접 쓰신 메모와 곡 이름은 전송되지 않습니다.</p>
         </div>
       </div>
 <div class="feature reveal">
         <span class="fnum">05</span>
         <div>
           <h3>로그인 없이 시작할 수 있습니다</h3>
-          <p>가입하지 않아도 기록과 달력을 모두 쓸 수 있습니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다.</p>
+          <p>가입하지 않아도 기록과 달력을 쓸 수 있습니다. 이전 달의 상세 기록과 MU:note의 한마디는 가입하면 열립니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다.</p>
         </div>
       </div>
 <div class="feature reveal d1">
@@ -723,11 +733,15 @@
     <div class="faq">
       <div class="faq-item reveal">
         <h3>어떤 악기를 지원하나요?</h3>
-        <p>피아노, 현악기, 관악기, 성악, 기타(클래식·통기타)를 지원합니다. 악기마다 판단 기준이 달라서, 설정에서 고른 악기에 맞춰 인식합니다.</p>
+        <p>피아노, 바이올린·비올라·첼로 같은 현악기, 플룻·클라리넷·트럼펫 같은 관악기, 성악, 기타(클래식·통기타)를 지원합니다. 악기마다 판단 기준이 달라서, 설정에서 고른 악기에 맞춰 인식합니다.</p>
       </div>
       <div class="faq-item reveal">
         <h3>연습 타이머와 무엇이 다른가요?</h3>
         <p>연습 타이머는 시작부터 끝까지, 악보를 넘기거나 쉬는 동안에도 계속 돕니다. MU:note는 시작 버튼을 한 번 누르면 실제로 연주하는 시간만 셉니다. 15초가 넘는 침묵은 빼고 셉니다.</p>
+      </div>
+      <div class="faq-item reveal">
+        <h3>연습일지나 연습노트 대신 쓸 수 있나요?</h3>
+        <p>네. 실제로 연주한 시간은 저절로 쌓이고, 연습이 끝나면 곡과 연습 유형을 고르고 짧은 메모를 남길 수 있습니다. 지난 연습은 달력에서 날짜별로 볼 수 있습니다.</p>
       </div>
       <div class="faq-item reveal">
         <h3>기타도 되나요?</h3>
@@ -739,7 +753,7 @@
       </div>
       <div class="faq-item reveal">
         <h3>가입해야 하나요?</h3>
-        <p>아니요. 가입하지 않아도 기록과 달력을 모두 쓸 수 있습니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다.</p>
+        <p>아니요. 가입하지 않아도 기록과 달력을 쓸 수 있습니다. 이전 달의 상세 기록과 MU:note의 한마디는 가입하면 열립니다. 로그인하면 기록이 서버에 보관되어, 폰을 바꾸거나 앱을 지웠다 깔아도 돌아옵니다.</p>
       </div>
       <div class="faq-item reveal">
         <h3>쉬는 시간도 연습으로 기록되나요?</h3>
@@ -789,7 +803,7 @@
   <img src="img/app-icon.png" alt="MU:note 아이콘" style="width:44px;border-radius:10px" />
   <p style="margin-top:12px">© 2026 munote</p>
   <p style="margin-top:10px">문의 <a href="mailto:munote@oneumart.com">munote@oneumart.com</a> · <a href="https://www.instagram.com/munote.official/" target="_blank" rel="noopener">Instagram @munote.official</a></p>
-  <p style="margin-top:10px"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="notices.html">공지사항</a> · <a href="guides/" hreflang="en">연습 가이드(영어)</a></p>
+  <p style="margin-top:10px"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="notices.html">공지사항</a> · <a href="partners/">광고 문의</a> · <a href="guides/" hreflang="en">연습 가이드(영어)</a></p>
   <p style="margin-top:10px"><a href="index-en.html">English</a> · <a href="index-es.html">Español</a> · <a href="index-de.html">Deutsch</a></p>
   <p id="business-info" style="margin-top:14px;font-size:12px;line-height:1.7"><strong>사업자 정보</strong><br>상호 무노트 · 대표자 김지수<br>주소 서울특별시 종로구 동숭길 64, 5층 가14호<br>전화 010-9534-4319 · 이메일 <a href="mailto:munote@oneumart.com">munote@oneumart.com</a><br>사업자등록번호 766-06-03676 · <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=7660603676" target="_blank" rel="noopener">사업자정보 확인</a><br>통신판매업 신고 제2026-서울종로-1383호 (서울특별시 종로구청)<br>호스팅 서비스 제공자 GitHub</p>
 </footer>
