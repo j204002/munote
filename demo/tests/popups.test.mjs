@@ -14,6 +14,7 @@ const AUTO_ID = /^special-(open|last)-\d{4}-(0[1-9]|1[0-2])$/; // 앱의 자동 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/; // 배너의 달(앱 lib/specialBanner와 같다)
 const IMG = /^popups\/[a-z0-9-]+-v\d+\.(png|jpg|jpeg)$/;
+const VERSION = /^\d+\.\d+\.\d+$/; // hideFromApp — 이 버전부터는 안 띄운다(앱 2.4)
 const TEXT_MAX = 300; // 앱 해석기와 같은 한도(JS 글자 수) — 넘으면 앱이 그 줄을 통째로 버린다
 const IMG_MAX = 500 * 1024;
 
@@ -46,7 +47,8 @@ function checkPopups(json, fs) {
     if (/^special-(open|last)-/.test(id) && !AUTO_ID.test(id)) errs.push(`${id}: 자동 팝업 id는 special-open-YYYY-MM · special-last-YYYY-MM 모양만(아니면 앱이 보통 팝업으로 읽는다)`);
     if (typeof p.from !== 'string' || !DATE.test(p.from) || typeof p.until !== 'string' || !DATE.test(p.until) || p.from > p.until) errs.push(`${id}: from/until(YYYY-MM-DD · from ≤ until)`);
     if (!['all', 'members'].includes(p.audience)) errs.push(`${id}: audience`);
-    if (!['store.special', 'notices', 'instagram', 'none'].includes(p.action)) errs.push(`${id}: action`);
+    if (!['store.special', 'notices', 'instagram', 'event.school', 'none'].includes(p.action)) errs.push(`${id}: action`);
+    if (p.hideFromApp !== undefined && !(typeof p.hideFromApp === 'string' && VERSION.test(p.hideFromApp))) errs.push(`${id}: hideFromApp(x.y.z — 틀리면 앱이 그 줄을 버린다)`);
     if (!p.image && !p.title) errs.push(`${id}: 그림이나 제목 하나는`);
     for (const [k, path] of Object.entries(p.image ?? {})) {
       if (![...LANGS, 'all'].includes(k)) { errs.push(`${id}: 그림 언어 ${k}`); continue; }
@@ -144,6 +146,7 @@ test('검사기 자체 — 잘못된 줄을 잡는다(목록이 비어 있어도
   assert.deepEqual(checkPopups({ popups: [{ ...ok, id: 'sq', image: { all: 'popups/sq-v1.png' } }] }, fake), []); // 1:1도 된다
   assert.deepEqual(checkPopups({ popups: [{ ...ok, id: 'special-open-2026-11' }] }, fake), []); // 정확한 자동 id
   assert.deepEqual(checkPopups({ popups: [{ ...ok, id: 'special-sale' }] }, fake), []); // 자동 모양이 아닌 special- 은 보통 팝업
+  assert.deepEqual(checkPopups({ popups: [{ ...ok, id: 'school', action: 'event.school' }, { ...ok, id: 'old-app', hideFromApp: '2.4.0' }] }, fake), []); // 학교대항전으로 이동 · 옛 앱에만
   const cases = [
     [{ ...ok, id: 'BAD ID' }, /id 모양/],
     [{ ...ok, id: 'special-open-2026-1' }, /자동 팝업 id/],
@@ -152,6 +155,9 @@ test('검사기 자체 — 잘못된 줄을 잡는다(목록이 비어 있어도
     [{ ...ok, until: '2026/11/07' }, /from\/until/],
     [{ ...ok, audience: 'vip' }, /audience/],
     [{ ...ok, action: 'web' }, /action/],
+    [{ ...ok, action: 'event.other' }, /action/],
+    [{ ...ok, hideFromApp: '2.4' }, /hideFromApp/],
+    [{ ...ok, hideFromApp: 240 }, /hideFromApp/],
     [{ ...ok, image: undefined, alt: undefined }, /그림이나 제목/],
     [{ ...ok, image: { fr: 'popups/ok-v1.png' } }, /그림 언어 fr/],
     [{ ...ok, image: { all: 'http://evil/x.png' } }, /그림 경로/],
