@@ -29,6 +29,25 @@
       "action": "event.school"
     },
     {
+      "id": "new-year-3days-2027",
+      "from": "2026-12-28",
+      "until": "2027-01-08",
+      "audience": "all",
+      "image": {
+        "ko": "popups/new-year-3days-2027-ko-v1.jpg",
+        "en": "popups/new-year-3days-2027-en-v1.jpg",
+        "es": "popups/new-year-3days-2027-es-v1.jpg",
+        "de": "popups/new-year-3days-2027-de-v1.jpg"
+      },
+      "alt": {
+        "ko": "새해 연습 이벤트, 작심삼일 그 이상. 1월 1일부터 10일까지 하루 30분 이상 3일 연속 연습하면 1월 11일에 복주머니를 선물로 드려요. 악기를 연주하는 캐릭터 셋과 큰 복주머니가 있어요.",
+        "en": "New Year practice challenge: go beyond day three. Practice 30 minutes or more a day, 3 days in a row, from January 1 to 10 and get a Lucky Pouch on January 11. Three characters play instruments above a big pouch.",
+        "es": "Reto de práctica de Año Nuevo: más allá del tercer día. Practica 30 minutos o más al día, 3 días seguidos, del 1 al 10 de enero y recibe una bolsita de la suerte el 11 de enero. Tres personajes tocan sobre una gran bolsita.",
+        "de": "Übe-Challenge zum neuen Jahr: mehr als nur drei Tage. Übe vom 1. bis 10. Januar an 3 Tagen in Folge mindestens 30 Minuten und erhalte am 11. Januar einen Glücksbeutel. Drei Figuren musizieren über einem großen Beutel."
+      },
+      "action": "notices"
+    },
+    {
       "id": "practice-notes-2026-12",
       "from": "2026-12-14",
       "until": "2026-12-28",
