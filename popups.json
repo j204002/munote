@@ -20,6 +20,25 @@
       "hideFromApp": "2.4.0"
     },
     {
+      "id": "special-open-2027-01",
+      "from": "2027-01-01",
+      "until": "2027-01-31",
+      "audience": "all",
+      "image": {
+        "ko": "popups/special-open-2027-01-ko-v1.jpg",
+        "en": "popups/special-open-2027-01-en-v1.jpg",
+        "es": "popups/special-open-2027-01-es-v1.jpg",
+        "de": "popups/special-open-2027-01-de-v1.jpg"
+      },
+      "alt": {
+        "ko": "1월 새해 스페셜. 이번 달에만 만날 수 있어요. 산 너머로 해가 떠오르는 새해 아침, 색동 한복을 입고 복주머니를 든 캐릭터, 분홍 양 옷을 입고 양쪽 만두머리를 한 캐릭터, 배자 한복에 갓을 쓰고 떡국을 든 캐릭터가 나란히 서 있어요.",
+        "en": "New Year Special for January. Only here this month. At sunrise on New Year's Day, three characters stand side by side: one in a colorful hanbok with a lucky pouch, one in a pink sheep suit, and one in a traditional Korean hat holding a bowl of rice cake soup.",
+        "es": "Especial de Año Nuevo de enero. Solo por este mes. Al amanecer de Año Nuevo, tres personajes juntos: uno con un hanbok de colores y una bolsita de la suerte, otro con un traje rosa de oveja y otro con un sombrero tradicional coreano y un tazón de sopa de tteok.",
+        "de": "Neujahrs-Special im Januar. Nur diesen Monat. Bei Sonnenaufgang am Neujahrstag stehen drei Figuren nebeneinander: eine im bunten Hanbok mit Glücksbeutel, eine im rosa Schafkostüm und eine mit traditionellem koreanischem Hut und einer Schale Reiskuchensuppe."
+      },
+      "action": "store.special"
+    },
+    {
       "id": "school-battle-start-2027-01",
       "from": "2027-01-01",
       "until": "2027-01-31",
@@ -191,6 +210,21 @@
         "en": "Christmas Special for December. Only available this month.",
         "es": "Especial de Navidad de diciembre. Solo disponible este mes.",
         "de": "Weihnachts-Special im Dezember. Nur diesen Monat erhältlich."
+      }
+    },
+    {
+      "month": "2027-01",
+      "image": {
+        "ko": "popups/special-banner-2027-01-ko-v1.png",
+        "en": "popups/special-banner-2027-01-en-v1.png",
+        "es": "popups/special-banner-2027-01-es-v1.png",
+        "de": "popups/special-banner-2027-01-de-v1.png"
+      },
+      "alt": {
+        "ko": "1월 새해 스페셜. 이번 달에만 살 수 있어요.",
+        "en": "New Year Special for January. Only available this month.",
+        "es": "Especial de Año Nuevo de enero. Solo disponible este mes.",
+        "de": "Neujahrs-Special im Januar. Nur diesen Monat erhältlich."
       }
     }
   ]
