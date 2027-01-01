@@ -381,7 +381,7 @@ if (!NO_APP && existsSync(koPath)) {
     { sfx: '-de', arch: 'privacy-2026-12-22-de.html', term: 'Schulduell', meta: 'Gültig ab 2026-12-29 · Version 2026-12-29', archNote: 'Diese Seite ist die Version 2026-12-22. Ab 2026-12-29 gilt die <a href="privacy-de.html">neue Datenschutzerklärung</a>.' },
   ];
   const KO = {
-    row: '<tr><td>학교대항전(선택)</td><td>고른 학교, 참여한 시각, 참여 동의 버전, 대항전 시간(1월 연습 시간 합계와 참여한 뒤의 합계), 집계에서 뺀 경우 그 사유</td><td>학교대항전에 참여할 때, 그 뒤 매시간 계산</td></tr>',
+    row: '<tr><td>학교대항전(선택)</td><td>고른 학교, 참여한 시각, 참여 동의 버전, 대항전 시간(1월 연습 시간 합계와 참여한 뒤의 합계), 집계에서 뺀 경우 그 사유</td><td>학교대항전에 참여할 때, 그 뒤 10분마다 계산</td></tr>',
     note: '<p class="note"><strong>학교대항전</strong>은 참여할 때 따로 동의를 받습니다. 학교는 참여자가 직접 고르며 따로 확인하지 않습니다. 같은 학교를 고른 참여자에게는 내 1월 연습 시간이 보이고, 그중 서로 친구인 사람에게만 내 이름(친구 탭의 이름)이 함께 보입니다. 학교별 연습 시간 합계·순위·참여 인원은 앱과 홈페이지에서 누구에게나 보입니다. 나와 차단 관계인 사람(어느 쪽이 차단했든)과는 참여자 목록에서 서로 보이지 않습니다. 가입 때 적은 학교는 학교 찾기를 미리 채우는 데만 씁니다.</p>',
     purpose: '<li>학교대항전 운영 — 학교별 연습 시간 합계와 순위를 계산해 보여 주고, 부정 기록을 확인하고, 1위 학교 참여자에게 선물을 지급하기 위해</li>',
     keep: '<li>학교대항전 정보(고른 학교·참여 시각·동의 버전·대항전 시간·집계에서 뺀 기록) — 2027년 3월 31일까지 보관한 뒤 삭제. 참여 동의를 거두면 참여 정보를 바로 지우고(집계에서 뺀 기록은 3월 31일까지 보관), 계정을 삭제하면 함께 즉시 삭제. 사람 정보가 없는 학교별 합계·순위는 남을 수 있습니다.</li>',
@@ -397,6 +397,11 @@ if (!NO_APP && existsSync(koPath)) {
     ok(page.indexOf(`href="${L.arch}"`) < page.indexOf(`href="privacy-2026-12-04${L.sfx}.html"`), `${L.sfx || 'ko'} 이전 판 목록 맨 앞이 2026-12-22`);
     ok(page.includes('2026-12-29'), `${L.sfx || 'ko'} 개정 기록에 2026-12-29`);
     const s1 = section(page, 1), s2 = section(page, 2), s4 = section(page, 4);
+    // 2027-01-01 문구 정정 — 서버 계산이 10분마다(0118)로 바뀌어 규칙 페이지와 같은 간격을 적는다
+    const every = { '': '그 뒤 10분마다 계산', '-en': 'then calculated every 10 minutes afterwards', '-es': 'calculado cada 10 minutos', '-de': 'danach alle 10 Minuten berechnet' }[L.sfx];
+    ok(s1.includes(`${every}</td></tr>`), `${L.sfx || 'ko'} §1 대항전 시간은 10분마다 계산`);
+    ok(!/매시간 계산|calculated every hour|calculado cada hora|stündlich berechnet/.test(page), `${L.sfx || 'ko'} 방침에 옛 계산 간격이 남지 않았다`);
+    ok(/<span class="note">2027-01-01 ?\((문구 정정|wording correction|corrección de redacción|Korrektur des Wortlauts)\): /.test(page), `${L.sfx || 'ko'} 개정 기록에 2027-01-01 문구 정정`);
     ok(s1.includes(L.term), `${L.sfx || 'ko'} §1에 ${L.term}`);
     ok((s1.match(new RegExp(`<tr><td>[^<]*${L.term}[^<]*</td>`, 'g')) || []).length === 1, `${L.sfx || 'ko'} §1 표에 학교대항전 행 하나`);
     ok(new RegExp(`<p class="note"><strong>${L.term}</strong>`).test(s1), `${L.sfx || 'ko'} §1 설명에 굵은 ${L.term} 단락`);
